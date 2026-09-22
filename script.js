@@ -60,8 +60,7 @@ const CONFIG = {
   // at build time. Any one of them unlocks the app on any device —
   // there's no per-device setup or storage anymore. To rotate a PIN,
   // change a value here and re-deploy/re-share the updated file(s).
-  // ⚠️ REPLACE THESE PLACEHOLDER VALUES BEFORE DEPLOYING.
-  ADMIN_PINS: ['1234', '5678', '9012'],
+  ADMIN_PINS: ['2627', '0954', '2209'],
   CACHE_TTL_MS: 5 * 60 * 1000,
   LOG_PAGE_SIZE: 20,
   UNDO_TIMEOUT_MS: 8000,
