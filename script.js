@@ -56,6 +56,12 @@ const CONFIG = {
   // FIXED backend endpoint — hardcoded at build time.
   // To point at a different deployment, edit this string and re-ship.
   WEB_APP_URL: 'https://script.google.com/macros/s/AKfycbzS-j3fLTZZDnaf4SU9t5tgdy_14wKUjBZBM_bo8doVyoEyZgJiPBJ44-dp-L4q8Ei00Q/exec',
+  // FIX (fixed-PIN rework): 3 interchangeable 4-digit PINs, hardcoded
+  // at build time. Any one of them unlocks the app on any device —
+  // there's no per-device setup or storage anymore. To rotate a PIN,
+  // change a value here and re-deploy/re-share the updated file(s).
+  // ⚠️ REPLACE THESE PLACEHOLDER VALUES BEFORE DEPLOYING.
+  ADMIN_PINS: ['1234', '5678', '9012'],
   CACHE_TTL_MS: 5 * 60 * 1000,
   LOG_PAGE_SIZE: 20,
   UNDO_TIMEOUT_MS: 8000,
@@ -251,6 +257,17 @@ function setChartLoading(on) {
 }
 
 /* ── 4. PIN SYSTEM ─────────────────────────────────────────── */
+// FIX (fixed-PIN rework): This app no longer supports per-device PIN
+// setup or a locally-stored PIN hash. Access is gated by 3 interchangeable
+// PINs hardcoded in CONFIG.ADMIN_PINS below — any one of them unlocks
+// the app. There is no "first run" setup flow anymore: the PINs are
+// fixed at build time by whoever maintains script.js.
+//
+// NOTE: This is a UI-level gate only. It does not protect the Google
+// Apps Script backend URL itself (CONFIG.WEB_APP_URL) — someone who
+// obtains that URL directly can call it without going through this
+// screen. Treat this PIN as a deterrent for casual device access, not
+// as a security boundary for the underlying data.
 (function initPIN() {
   const overlay   = $('pinOverlay');
   const subText   = $('pinSubText');
@@ -258,16 +275,10 @@ function setChartLoading(on) {
   const dots      = [0,1,2,3].map(i => $(`pd${i}`));
   const del       = $('pinDel');
   let   entry     = '';
-  let   setupPhase = null;
-  let   firstEntry = '';
 
-  const STORAGE_KEY = 'jt_pin_hash';
-
-  function hashPIN(pin) {
-    let h = 0;
-    for (let i = 0; i < pin.length; i++) { h = (Math.imul(31, h) + pin.charCodeAt(i)) | 0; }
-    return String(h);
-  }
+  // Setup-note markup is no longer used (no first-run setup flow) but
+  // the element is left in the DOM/CSS in case it's wanted again later.
+  if (setupNote) setupNote.classList.add('hidden');
 
   function renderDots() {
     dots.forEach((d, i) => d.classList.toggle('filled', i < entry.length));
@@ -288,31 +299,7 @@ function setChartLoading(on) {
   }
 
   function tryPIN(pin) {
-    const stored = localStorage.getItem(STORAGE_KEY);
-
-    if (!stored) {
-      if (!setupPhase) {
-        setupPhase = 'set';
-        firstEntry = pin;
-        setupNote.classList.remove('hidden');
-        resetEntry('Confirm your new PIN');
-        return;
-      }
-      if (setupPhase === 'set') {
-        if (pin === firstEntry) {
-          localStorage.setItem(STORAGE_KEY, hashPIN(pin));
-          resetEntry('PIN set! Welcome 🎉');
-          setTimeout(unlock, 600);
-        } else {
-          setupPhase = null;
-          firstEntry = '';
-          resetEntry("PINs didn't match. Try again.", true);
-        }
-        return;
-      }
-    }
-
-    if (hashPIN(pin) === stored) {
+    if (CONFIG.ADMIN_PINS.includes(pin)) {
       resetEntry('✓ Access granted');
       setTimeout(unlock, 400);
     } else {
@@ -335,43 +322,23 @@ function setChartLoading(on) {
     subText.classList.remove('error');
   });
 
-  const hasPIN = !!localStorage.getItem(STORAGE_KEY);
-  if (!hasPIN) {
-    setupNote.classList.remove('hidden');
-    subText.textContent = 'Create a 4-digit PIN to secure this app';
-  }
+  subText.textContent = 'Enter your PIN to continue';
   overlay.classList.remove('hidden');
   $('appShell').style.display = 'none';
 })();
 
 /* ── 5. CHANGE PIN ─────────────────────────────────────────── */
-async function changePIN() {
-  const old = $('oldPin').value.trim();
-  const nw  = $('newPin').value.trim();
-  const cf  = $('confirmPin').value.trim();
-  const STORAGE_KEY = 'jt_pin_hash';
-  function hash(p) { let h=0; for(let i=0;i<p.length;i++){h=(Math.imul(31,h)+p.charCodeAt(i))|0;} return String(h); }
-
-  // FIX v2.5: spinner on the "Update PIN" button for the duration of validation
-  const btn = document.querySelector('#pinChangeModal .modal-footer .btn-primary');
-  setButtonLoading(btn, true, 'Updating…');
-
-  try {
-    if (old.length !== 4 || nw.length !== 4 || cf.length !== 4) return showToast('All fields require 4 digits', 'error');
-    if (hash(old) !== localStorage.getItem(STORAGE_KEY)) return showToast('Current PIN is incorrect', 'error');
-    if (nw !== cf) return showToast("New PINs don't match", 'error');
-
-    localStorage.setItem(STORAGE_KEY, hash(nw));
-    closePinChangeModal();
-    showToast('PIN updated successfully', 'success');
-  } finally {
-    setButtonLoading(btn, false);
-  }
+// FIX (fixed-PIN rework): PINs are now fixed in CONFIG.ADMIN_PINS and
+// are no longer user-changeable from the app. This function, the
+// Change PIN modal, and its "Change PIN" settings row are disabled —
+// to rotate a PIN, edit CONFIG.ADMIN_PINS in script.js and re-ship.
+function changePIN() {
+  showToast('PINs are fixed in the app build and cannot be changed here', 'info');
 }
 
 function closePinChangeModal() {
   $('pinChangeModal').classList.add('hidden');
-  ['oldPin','newPin','confirmPin'].forEach(id => $(id).value = '');
+  ['oldPin','newPin','confirmPin'].forEach(id => { if ($(id)) $(id).value = ''; });
 }
 
 /* ── 6. APP INIT ───────────────────────────────────────────── */
@@ -379,6 +346,9 @@ function initApp() {
   // FIX: The URL is now fixed in code — remove any stale value left
   // behind by older builds so it can never be read again.
   localStorage.removeItem('jt_backend_url');
+  // FIX (fixed-PIN rework): PINs are fixed in code now — purge any
+  // stale locally-stored PIN hash from older builds.
+  localStorage.removeItem('jt_pin_hash');
 
   loadServiceNames();
   buildDobSelects();           // FIX: build DOB dropdowns once
@@ -1573,7 +1543,15 @@ async function downloadReportPDF() {
 
 /* ── 16. SETTINGS PAGE ────────────────────────────────────── */
 function setupSettingsEvents() {
-  $('changePinBtn').addEventListener('click', () => $('pinChangeModal').classList.remove('hidden'));
+  // FIX (fixed-PIN rework): PINs are hardcoded in CONFIG.ADMIN_PINS and
+  // are no longer changeable from within the app, so this button is
+  // disabled rather than wired to open the (now non-functional) modal.
+  const changePinBtn = $('changePinBtn');
+  if (changePinBtn) {
+    changePinBtn.disabled = true;
+    changePinBtn.textContent = 'Fixed';
+    changePinBtn.title = 'PINs are set in script.js and cannot be changed here';
+  }
 
   // FIX: Backend URL is fixed in code — the input is display-only and
   // the Edit button is disabled. Guards make this safe even if either
