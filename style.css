@@ -1905,3 +1905,14 @@ select.form-input {
   cursor: not-allowed;
   pointer-events: none;
 }
+
+/* Stage 1: remove button + PIN confirm */
+.log-remove{margin-left:8px;padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:transparent;color:inherit;font-size:12px;cursor:pointer}
+.log-remove:hover,.log-remove:focus-visible{border-color:#e5484d;color:#e5484d;outline:none}
+.pin-confirm{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);padding:16px}
+.pin-confirm-card{width:100%;max-width:320px;padding:20px;border-radius:16px;background:#1a1a1a;color:#fff;display:grid;gap:12px}
+.pin-confirm-card input{padding:12px;border-radius:10px;border:1px solid #444;background:#0f0f0f;color:#fff;font-size:18px;text-align:center;letter-spacing:6px}
+.pin-confirm-err{color:#e5484d;font-size:13px;margin:0}
+.pin-confirm-actions{display:flex;gap:8px}
+.pin-confirm-actions button{flex:1;padding:12px;border-radius:10px;border:0;cursor:pointer;font-weight:600;background:#333;color:#fff}
+.pin-confirm-actions button[data-act=yes]{background:#fff;color:#000}
