@@ -3,11 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>JT Attendance Portal</title>
+  <title>JT Abuja Attendance Portal</title>
+  <script src="theme.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   
   <!-- Primary meta -->
   <meta name="description" content="Attendance, offering, and member management portal for Jesus Tribe Abuja church services.">
-  <meta name="theme-color" content="#e8621a">
+  <meta name="theme-color" content="#1C1B19">
+  <meta name="apple-mobile-web-app-title" content="JT Attendance">
   
   <!-- Open Graph -->
   <meta property="og:type" content="website">
@@ -30,6 +34,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="theme.css">
   
   <!-- Favicons -->
   <link rel="icon" type="image/x-icon" href="favicon/favicon.ico">
@@ -48,8 +53,8 @@
 ════════════════════════════════════════════════════════════ -->
 <div id="pinOverlay" class="pin-overlay hidden">
   <div class="pin-box">
-    <div class="pin-logo"><img src="jt.png" alt="JT Logo" id="pinLogoImg"></div>
-    <h2 class="pin-title">Admin Access</h2>
+    <div class="jt-mark" role="img" aria-label="Jesus Tribe"></div>
+    <h2 class="pin-title">Welcome</h2>
     <p class="pin-sub" id="pinSubText">Enter your PIN to continue</p>
     <div class="pin-dots">
       <span class="pin-dot" id="pd0"></span>
@@ -72,6 +77,8 @@
       <button class="pin-btn pin-btn--del" id="pinDel"><i class="fa-solid fa-delete-left"></i></button>
     </div>
     <p class="pin-setup-note hidden" id="pinSetupNote">First time? You're setting your PIN now.</p>
+    <img class="crest crest-light" src="assets/crest-for-light.png" alt="The Covenant Nation Abuja">
+    <img class="crest crest-dark" src="assets/crest-for-dark.png" alt="The Covenant Nation Abuja">
   </div>
 </div>
 
@@ -150,6 +157,7 @@
       <div class="card" id="markCard">
         <div class="card-header">
           <h2 class="card-title"><i class="fa-solid fa-user-check"></i> Mark Attendance</h2>
+          <button class="log-remove" id="dayTypeBtn" type="button">Normal Sunday</button>
         </div>
         <div class="service-selector">
           <button class="svc-btn active" data-service="First">1st Service</button>
@@ -432,12 +440,29 @@
         </div>
         <h3 class="section-subtitle">Offerings</h3>
         <div id="historyOfferings" class="offering-list"></div>
+        <h3 class="section-subtitle">Removed records (this date)</h3>
+        <div id="historyRemoved" class="offering-list"></div>
+        <h3 class="section-subtitle">Deleted members</h3>
+        <div id="historyDeletedMembers" class="offering-list"></div>
       </div>
     </section>
 
     <section class="page" id="pageSettings">
       <div class="card">
         <h2 class="card-title settings-title"><i class="fa-solid fa-sliders"></i> App Settings</h2>
+
+        <div class="settings-group">
+          <h3 class="settings-group-title">Appearance</h3>
+          <div class="seg3" role="group" aria-label="Theme">
+            <button type="button" data-theme="auto">Auto</button>
+            <button type="button" data-theme="light">Light</button>
+            <button type="button" data-theme="dark">Dark</button>
+          </div>
+          <div class="about-crest">
+            <img class="crest crest-light" src="assets/crest-for-light.png" alt="The Covenant Nation Abuja">
+            <img class="crest crest-dark" src="assets/crest-for-dark.png" alt="The Covenant Nation Abuja">
+          </div>
+        </div>
 
         <div class="settings-group">
           <h3 class="settings-group-title">Security</h3>

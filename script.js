@@ -1128,7 +1128,7 @@ async function openProfileModal(memberId) {
   $('profileModal').classList.remove('hidden');
 
   try {
-    const data = await apiFetch({ action: 'getMemberProfile', id: memberId });
+    const data = { data: await hPost({ action: 'memberProfile', id: memberId }) };
     if (data.data) {
       const p = data.data;
       if ($('ps-sundays'))  $('ps-sundays').textContent  = p.totalAttended ?? 0;
@@ -1136,7 +1136,11 @@ async function openProfileModal(memberId) {
       if ($('ps-lastseen')) $('ps-lastseen').textContent = p.lastSeen ? formatDisplayDate(p.lastSeen) : 'Never';
       const psDots = $('ps-dots');
       if (psDots && Array.isArray(p.history)) {
-        const slots = p.history.slice(0, 12).map(() => true);
+        const seen = new Set(p.history.map(h => h.date));
+        const slots = [];
+        const sun = new Date(formatDate(new Date()) + 'T12:00:00Z');
+        sun.setUTCDate(sun.getUTCDate() - sun.getUTCDay());
+        for (let i = 0; i < 12; i++) { slots.unshift(seen.has(sun.toISOString().slice(0, 10))); sun.setUTCDate(sun.getUTCDate() - 7); }
         psDots.innerHTML = buildAttDots(slots);
       }
     }
@@ -1580,6 +1584,9 @@ function loadServiceNames() {
     $('svcName1').value = names[0] || 'First';
     $('svcName2').value = names[1] || 'Second';
     $('svcName3').value = names[2] || 'Combined';
+    ['First', 'Second', 'Combined'].forEach((svc, i) => {
+      if (names[i]) $$('.svc-btn[data-service="' + svc + '"]').forEach(b => { b.textContent = names[i]; });
+    });
   }
 }
 
@@ -1836,7 +1843,7 @@ function escHtml(str) {
 }
 
 function formatDate(d) {
-  return d.toISOString().split('T')[0]; // YYYY-MM-DD
+  return d.toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' }); // YYYY-MM-DD, Lagos day
 }
 
 // FIX: Only append T00:00:00 if the string is a plain date (no T already).
@@ -1938,6 +1945,12 @@ async function loadHistory() {
     const by = s => att.filter(a => a.service === s);
     const first = new Set(by('First').map(a => a.memberId));
     const both = by('Second').filter(a => first.has(a.memberId)).length;
+    hPost({ action: 'listRemoved', date }).then(list => {
+      $('historyRemoved').innerHTML = list.length ? list.map(r => `<div class="offering-record"><div class="offering-record-svc">${escHtml(r.name)} · ${escHtml(r.service)}</div><button class="log-remove hist-restore" data-audit="${escHtml(r.auditId)}">Restore</button></div>`).join('') : '<div class="empty-state"><p>Nothing removed</p></div>';
+    }).catch(() => {});
+    hPost({ action: 'listDeletedMembers' }).then(list => {
+      $('historyDeletedMembers').innerHTML = list.length ? list.map(m => `<div class="offering-record"><div class="offering-record-svc">${escHtml(m.name)}</div><button class="log-remove hist-restore-member" data-id="${escHtml(m.id)}" data-name="${escHtml(m.name)}">Restore</button></div>`).join('') : '<div class="empty-state"><p>No deleted members</p></div>';
+    }).catch(() => {});
     $('historySummary').textContent = `First ${by('First').length} · Second ${by('Second').length} · Combined ${by('Combined').length} · Both services ${both} · ${new Set(att.map(a => a.memberId)).size} people`;
     $('historyAttendance').innerHTML = att.length ? att.map(a => `
       <div class="offering-record"><div class="offering-record-svc">${escHtml(a.name)} · ${escHtml(a.service)} ${a.time}</div>
@@ -1974,6 +1987,12 @@ document.addEventListener('click', e => {
     const amount = Number(prompt('New amount (₦)', b.dataset.amount));
     if (!(amount > 0)) return;
     historyAct(`Change offering to ₦${amount.toLocaleString()}?`, () => hPost({ action: 'editOffering', id: b.dataset.id, amount, reason: 'Edited from History' }, true), 'Offering updated');
+  } else if (t.closest('.hist-restore')) {
+    const a = t.closest('.hist-restore').dataset.audit;
+    historyAct('Restore this attendance record?', () => hPost({ action: 'restoreAttendance', auditId: a }, true), 'Record restored');
+  } else if (t.closest('.hist-restore-member')) {
+    const b = t.closest('.hist-restore-member');
+    historyAct(`Restore ${b.dataset.name}?`, () => hPost({ action: 'restoreMember', id: b.dataset.id }, true), 'Member restored. Reload the app to see them in the list.');
   } else if (t.id === 'historyAddBtn') {
     const matches = STATE.members.filter(m => m.name.toLowerCase() === $('historyMember').value.trim().toLowerCase());
     if (matches.length !== 1) return showToast(matches.length ? 'Several members share this name' : 'Pick a member from the list', 'error');
@@ -1983,3 +2002,45 @@ document.addEventListener('click', e => {
     $('historyMember').value = '';
   }
 });
+
+
+/* ── Stage 1: Combined Sunday ── */
+STATE.dayType = 'Normal';
+function applyDayType() {
+  const combined = STATE.dayType === 'Combined';
+  const btn = $('dayTypeBtn');
+  if (btn) btn.textContent = combined ? ('Combined Sunday' + (STATE.occasion ? ' · ' + STATE.occasion : '')) : 'Normal Sunday';
+  $$('.service-selector .svc-btn').forEach(b => { b.hidden = combined ? b.dataset.service !== 'Combined' : b.dataset.service === 'Combined'; });
+  const want = combined ? 'Combined' : 'First';
+  const bad = combined ? STATE.selectedService !== 'Combined' : STATE.selectedService === 'Combined';
+  if (bad) {
+    STATE.selectedService = want;
+    $$('.service-selector .svc-btn').forEach(b => b.classList.toggle('active', b.dataset.service === want));
+  }
+  if (STATE.offeringService && ((combined && STATE.offeringService !== 'Combined') || (!combined && STATE.offeringService === 'Combined'))) STATE.offeringService = want;
+}
+let _dayTypeAt = 0;
+async function loadDayType() {
+  if (Date.now() - _dayTypeAt < 60000) return;
+  _dayTypeAt = Date.now();
+  try {
+    const d = await hPost({ action: 'getDayType', date: formatDate(new Date()) });
+    STATE.dayType = d.type; STATE.occasion = d.occasion || '';
+    applyDayType();
+  } catch (e) {}
+}
+document.addEventListener('click', async e => {
+  if (e.target.id !== 'dayTypeBtn') return;
+  let type = 'Combined', occasion = '';
+  if (STATE.dayType === 'Combined') { if (!confirm('Switch back to a normal Sunday (First and Second services)?')) return; type = 'Normal'; }
+  else { const o = prompt('Combined Sunday: what is the occasion? (e.g. Thanksgiving)', ''); if (o === null) return; occasion = o.trim(); }
+  try {
+    await hPost({ action: 'setDayType', type, occasion, date: formatDate(new Date()) }, true);
+    STATE.dayType = type; STATE.occasion = occasion; applyDayType();
+    showToast(type === 'Combined' ? 'Combined Sunday on' : 'Normal Sunday', 'success');
+  } catch (err) { showToast('Could not change. Check your connection.', 'error'); }
+});
+(function () {
+  const orig = loadTodayLog;
+  loadTodayLog = async function () { const r = await orig.apply(this, arguments); loadDayType(); return r; };
+})();

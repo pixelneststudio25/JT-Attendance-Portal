@@ -1,0 +1,32 @@
+/* Stage 2: theme layer (loads after style.css) */
+:root,[data-theme="dark"]{
+  --bg-base:#1C1B19;--bg-surface:#262522;--bg-elevated:#2D2B28;--bg-hover:#35332f;--bg-input:#22211f;
+  --orange:#E56621;--orange-light:#EE7C3C;--orange-dim:rgba(229,102,33,.16);--orange-dim-25:rgba(229,102,33,.26);--orange-glow:rgba(229,102,33,.30);
+  --text-primary:#F2EEE6;--text-secondary:#A29D92;--text-muted:#7a756b;--text-inverse:#1C1B19;
+  --border:rgba(242,238,230,.09);--border-hover:rgba(242,238,230,.16);--border-active:rgba(229,102,33,.5);
+  --bleed:.07;color-scheme:dark}
+[data-theme="light"]{
+  --bg-base:#F2EEE6;--bg-surface:#FAF8F3;--bg-elevated:#F6F2EA;--bg-hover:#ECE6DA;--bg-input:#FAF8F3;
+  --text-primary:#1C1B19;--text-secondary:#6a655b;--text-muted:#8f897d;--text-inverse:#FAF8F3;
+  --border:rgba(28,27,25,.11);--border-hover:rgba(28,27,25,.2);--bleed:.06;color-scheme:light}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg-base);color:var(--text-primary)}
+h1,h2,.card-title,.pin-title,.counter-num,.stat-num{font-family:Newsreader,Georgia,serif;font-weight:500;letter-spacing:-.01em}
+/* logo mark + bleed */
+.jt-mark{width:72px;height:72px;margin:0 auto;background:var(--text-primary);-webkit-mask:url(assets/jt-logo.svg) center/contain no-repeat;mask:url(assets/jt-logo.svg) center/contain no-repeat}
+.pin-overlay{overflow:hidden}
+.pin-overlay::before,#pageHome::before{content:"";position:absolute;pointer-events:none;background:var(--text-primary);opacity:var(--bleed);
+  -webkit-mask:url(assets/jt-logo.svg) center/contain no-repeat;mask:url(assets/jt-logo.svg) center/contain no-repeat}
+.pin-overlay::before{right:-35%;top:-12%;width:140vmin;height:140vmin}
+.pin-box{position:relative;z-index:1}
+#pageHome{position:relative}#pageHome::before{top:-30px;right:-90px;width:300px;height:300px;opacity:calc(var(--bleed) * .8)}#pageHome>*{position:relative}
+/* lock screen */
+.pin-btn{border-radius:50%;background:var(--bg-surface);border:1px solid var(--border);color:var(--text-primary)}
+.pin-btn--empty{background:none;border:0}
+.pin-dot{border-color:var(--text-muted)}.pin-dot.filled{background:var(--orange);border-color:var(--orange)}
+.crest{display:block;margin:22px auto 0;width:150px;height:auto}
+[data-theme="light"] .crest-dark,:root:not([data-theme="light"]) .crest-light{display:none}
+/* appearance control */
+.seg3{display:flex;background:var(--bg-base);border:1px solid var(--border);border-radius:999px;padding:3px;gap:2px}
+.seg3 button{flex:1;padding:8px 14px;border-radius:999px;color:var(--text-secondary);font-weight:600;font-size:13px}
+.seg3 button[aria-pressed="true"]{background:var(--text-primary);color:var(--text-inverse)}
+.about-crest{padding:14px 0 4px;text-align:center}
