@@ -916,6 +916,7 @@ function buildLogItem(entry) {
         <div class="log-sub">${entry.time || ''}</div>
       </div>
       <span class="log-badge ${svcClass}">${svcLabel}</span>
+      <button class="log-remove" data-id="${escHtml(String(entry.id))}" data-service="${escHtml(entry.service || '')}" aria-label="Remove ${escHtml(entry.name)} from ${svcLabel}">Remove</button>
     </div>`;
 }
 
@@ -1746,6 +1747,7 @@ async function apiFetch(params) {
 }
 
 async function apiSubmit(payload) {
+  if (!payload.requestId) payload.requestId = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2));
   const url = CONFIG.WEB_APP_URL;
   if (!url) {
     enqueueOffline(payload);
@@ -1854,3 +1856,57 @@ function debounce(fn, ms) {
   let t;
   return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
 }
+
+
+/* ── Stage 1: remove any record, with PIN (2-minute unlock) ── */
+STATE.editUntil = 0;
+
+function confirmWithPin(message) {
+  return new Promise(resolve => {
+    const needPin = Date.now() > STATE.editUntil;
+    const box = document.createElement('div');
+    box.className = 'pin-confirm';
+    box.setAttribute('role', 'dialog');
+    box.innerHTML = `<div class="pin-confirm-card"><p>${escHtml(message)}</p>` +
+      (needPin ? `<input type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Enter PIN" aria-label="PIN">` : '') +
+      `<p class="pin-confirm-err" hidden>Incorrect PIN</p>
+       <div class="pin-confirm-actions"><button data-act="no">Cancel</button><button data-act="yes">Confirm</button></div></div>`;
+    document.body.appendChild(box);
+    const input = box.querySelector('input');
+    if (input) input.focus();
+    const close = ok => { document.removeEventListener('keydown', onKey); box.remove(); resolve(ok); };
+    const submit = () => {
+      if (needPin && !CONFIG.ADMIN_PINS.includes(input.value)) {
+        box.querySelector('.pin-confirm-err').hidden = false; input.value = ''; input.focus(); return;
+      }
+      STATE.editUntil = Date.now() + 2 * 60 * 1000;
+      close(true);
+    };
+    const onKey = e => { if (e.key === 'Escape') close(false); if (e.key === 'Enter') submit(); };
+    document.addEventListener('keydown', onKey);
+    box.addEventListener('click', e => {
+      const act = e.target.dataset && e.target.dataset.act;
+      if (act === 'no' || e.target === box) close(false);
+      if (act === 'yes') submit();
+    });
+  });
+}
+
+document.addEventListener('click', async e => {
+  const btn = e.target.closest('.log-remove');
+  if (!btn) return;
+  const id = btn.dataset.id, service = btn.dataset.service;
+  const entry = STATE.todayLog.find(l => String(l.id) === id && l.service === service);
+  if (!entry) return;
+  if (!(await confirmWithPin(`Remove ${entry.name} from ${service} service?`))) return;
+  btn.disabled = true;
+  try {
+    await apiSubmit({ action: 'removeAttendance', memberId: id, service, date: formatDate(new Date()), reason: 'Removed from today list' });
+    STATE.todayLog = STATE.todayLog.filter(l => l !== entry);
+    renderLogList(); renderCounters(); runSearch($('searchInput').value.trim());
+    showToast(`${entry.name} removed`, 'info');
+  } catch (err) {
+    btn.disabled = false;
+    showToast(err.type === 'app' ? (err.message || 'Could not remove') : 'No connection. Nothing was removed.', 'error');
+  }
+});
