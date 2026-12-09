@@ -413,6 +413,28 @@
     <!-- ══════════════════════════════════════
          PAGE 6: SETTINGS
     ══════════════════════════════════════ -->
+    <section class="page" id="pageHistory">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> History</h2></div>
+        <div class="form-group">
+          <label class="form-label" for="historyDate">Date</label>
+          <input type="date" id="historyDate" class="form-input">
+        </div>
+        <div id="historySummary" class="log-sub"></div>
+        <h3 class="section-subtitle">Attendance</h3>
+        <div id="historyAttendance" class="offering-list"></div>
+        <div class="form-group">
+          <label class="form-label" for="historyMember">Add a missed record</label>
+          <input type="text" id="historyMember" class="form-input" list="historyMemberList" placeholder="Member name" autocomplete="off">
+          <datalist id="historyMemberList"></datalist>
+          <select id="historyService" class="form-input"><option value="First">1st Service</option><option value="Second">2nd Service</option><option value="Combined">Combined</option></select>
+          <button class="btn-primary" id="historyAddBtn">Add record</button>
+        </div>
+        <h3 class="section-subtitle">Offerings</h3>
+        <div id="historyOfferings" class="offering-list"></div>
+      </div>
+    </section>
+
     <section class="page" id="pageSettings">
       <div class="card">
         <h2 class="card-title settings-title"><i class="fa-solid fa-sliders"></i> App Settings</h2>
@@ -516,6 +538,9 @@
     </button>
     <button class="tab-item" data-page="pageReports">
       <i class="fa-solid fa-file-lines"></i><span>Reports</span>
+    </button>
+    <button class="tab-item" data-page="pageHistory">
+      <i class="fa-solid fa-clock-rotate-left"></i><span>History</span>
     </button>
   </nav>
 
