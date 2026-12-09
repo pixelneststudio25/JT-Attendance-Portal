@@ -505,7 +505,7 @@ function injectPrintStyles() {
 /* ── 9. NAVIGATION ─────────────────────────────────────────── */
 function setupNavigation() {
   $$('.tab-item').forEach(tab => {
-    tab.addEventListener('click', () => navigateTo(tab.dataset.page));
+    tab.addEventListener('click', () => { if (tab.dataset.page) navigateTo(tab.dataset.page); });
   });
   $('settingsHeaderBtn').addEventListener('click', () => navigateTo('pageSettings'));
 }

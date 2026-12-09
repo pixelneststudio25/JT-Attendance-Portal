@@ -548,26 +548,22 @@
   </main>
 
   <!-- BOTTOM TAB BAR -->
-  <nav class="tab-bar" id="tabBar">
-    <button class="tab-item active" data-page="pageHome">
-      <i class="fa-solid fa-house"></i><span>Home</span>
-    </button>
-    <button class="tab-item" data-page="pageMembers">
-      <i class="fa-solid fa-users"></i><span>Members</span>
-    </button>
-    <button class="tab-item" data-page="pageOfferings">
-      <i class="fa-solid fa-hand-holding-heart"></i><span>Offerings</span>
-    </button>
-    <button class="tab-item" data-page="pageAnalytics">
-      <i class="fa-solid fa-chart-line"></i><span>Analytics</span>
-    </button>
-    <button class="tab-item" data-page="pageReports">
-      <i class="fa-solid fa-file-lines"></i><span>Reports</span>
-    </button>
-    <button class="tab-item" data-page="pageHistory">
-      <i class="fa-solid fa-clock-rotate-left"></i><span>History</span>
-    </button>
+  <nav class="tab-bar" id="tabBar" aria-label="Main">
+    <button class="tab-item active" data-page="pageHome"><i class="fa-solid fa-house"></i><span>Home</span></button>
+    <button class="tab-item" data-page="pageMembers"><i class="fa-solid fa-users"></i><span>Members</span></button>
+    <button class="tab-mark" id="markBtn" aria-label="Mark attendance"><i class="fa-solid fa-check"></i><span>Mark</span></button>
+    <button class="tab-item" data-page="pageHistory"><i class="fa-solid fa-clock-rotate-left"></i><span>History</span></button>
+    <button class="tab-item" id="moreBtn" aria-haspopup="dialog" aria-controls="moreSheet"><i class="fa-solid fa-ellipsis"></i><span>More</span></button>
   </nav>
+
+  <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+  <div class="sheet" id="moreSheet" role="dialog" aria-modal="true" aria-label="More" hidden>
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <button class="sheet-row" data-go="pageOfferings"><i class="fa-solid fa-hand-holding-heart"></i><span>Offerings</span><em aria-hidden="true">›</em></button>
+    <button class="sheet-row" data-go="pageAnalytics"><i class="fa-solid fa-chart-line"></i><span>Analytics</span><em aria-hidden="true">›</em></button>
+    <button class="sheet-row" data-go="pageReports"><i class="fa-solid fa-file-lines"></i><span>Reports</span><em aria-hidden="true">›</em></button>
+    <button class="sheet-row" data-go="pageSettings"><i class="fa-solid fa-sliders"></i><span>Settings</span><em aria-hidden="true">›</em></button>
+  </div>
 
 </div><!-- /app-shell -->
 
@@ -742,5 +738,6 @@
 </div>
 
 <script src="script.js"></script>
+<script src="shell.js"></script>
 </body>
 </html>

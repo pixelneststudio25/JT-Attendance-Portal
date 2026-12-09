@@ -8,6 +8,7 @@ script.js           app logic
 style.css           base styles
 theme.css           themes (light/dark), fonts, logo bleed
 theme.js            theme switching, greeting
+shell.js           floating dock, More sheet, Mark button
 site.webmanifest    installed-app name and icons
 jt.png, jt-app.jpeg legacy images (link previews)
 favicon/            browser icons
