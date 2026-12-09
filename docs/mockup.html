@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JT Portal: look and feel v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
+:root{--r:24px}
+body{margin:0;padding:24px;background:#cfcabf;font-family:'DM Sans',system-ui,sans-serif;color:#222}
+h1{font:500 24px Newsreader,Georgia,serif;margin:0 0 4px}p.n{margin:0 0 20px;font-size:14px;color:#555;max-width:720px}
+.row{display:flex;gap:20px;flex-wrap:wrap}
+.phone{width:300px;height:620px;border-radius:36px;overflow:hidden;position:relative;border:6px solid #1c1b19;box-sizing:border-box;flex:none;background:var(--bg);color:var(--ink)}
+.light{--bg:#F2EEE6;--card:#FAF8F3;--ink:#1C1B19;--mute:#7a756b;--line:#e3ddd0;--ac:#E56621;--tint:rgba(229,102,33,.12);--bleed:.06}
+.dark{--bg:#1C1B19;--card:#262522;--ink:#F2EEE6;--mute:#9b968b;--line:#35332f;--ac:#E56621;--tint:rgba(229,102,33,.18);--bleed:.07}
+.bleed{position:absolute;width:430px;right:-170px;top:-100px;opacity:var(--bleed)}.dark .bleed{filter:invert(1)}
+.serif{font-family:Newsreader,Georgia,serif;font-weight:500}
+.lock{display:flex;flex-direction:column;align-items:center;padding:40px 20px 0;height:100%;box-sizing:border-box;position:relative}
+.av{width:66px;height:66px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font:500 22px Newsreader,serif}
+.lock h2{font-size:34px;margin:18px 0 4px;letter-spacing:-.01em}.sub{font-size:13px;color:var(--mute)}
+.dots{display:flex;gap:14px;margin:20px 0 8px}.dots i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--mute)}.dots i.f{background:var(--ac);border-color:var(--ac)}
+.pad{display:grid;grid-template-columns:repeat(3,64px);gap:10px 22px;margin-top:16px;justify-content:center}.pad b{height:56px;border-radius:50%;display:grid;place-items:center;font:400 24px 'DM Sans';background:var(--card);border:1px solid var(--line)}.pad b.e{background:none;border:0}
+.cov{position:absolute;bottom:18px;left:0;right:0;text-align:center;font:500 9.5px 'DM Sans';letter-spacing:.16em;color:var(--mute);text-transform:uppercase}
+.top{padding:30px 20px 0;position:relative}.top small{color:var(--mute);font-size:12px}.top h2{margin:2px 0 16px;font-size:32px;letter-spacing:-.01em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:0 16px 12px;position:relative}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}.stats div{font-size:11px;color:var(--mute)}.stats b{display:block;font:500 32px Newsreader,serif;color:var(--ink);font-variant-numeric:tabular-nums;margin-bottom:2px}.stats .o b{color:var(--ac)}
+.search{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 14px;margin:0 16px 12px;color:var(--mute);font-size:14px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;margin:0 16px 12px;font-size:12px;font-weight:600}.seg span{flex:1;text-align:center;padding:8px;border-radius:999px;color:var(--mute)}.seg .on{background:var(--ink);color:var(--bg)}
+.li{display:flex;align-items:center;gap:11px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}.li:first-child{border:0;padding-top:0}.li i{width:32px;height:32px;border-radius:50%;background:var(--tint);color:var(--ac);display:grid;place-items:center;font:600 11px 'DM Sans';font-style:normal}.li em{margin-left:auto;font-style:normal;font-size:11px;color:var(--mute)}
+.dock{position:absolute;left:16px;right:16px;bottom:16px;height:60px;border-radius:32px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 28px rgba(0,0,0,.16);display:flex;justify-content:space-around;align-items:center;font-size:10px;color:var(--mute)}
+.dock .m{width:58px;height:58px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;margin-top:-28px;font-weight:700;font-size:11px;box-shadow:0 8px 20px rgba(229,102,33,.45)}.dock .a{color:var(--ac);font-weight:700}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin:0 16px 12px;overflow:hidden}
+.set{display:flex;align-items:center;gap:12px;padding:13px 14px;border-top:1px solid var(--line);font-size:14px}.set:first-child{border:0}.set i{width:32px;height:32px;border-radius:10px;background:var(--tint);color:var(--ac);display:grid;place-items:center;font-style:normal;font-size:14px}.set em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mute)}
+.lab{margin:14px 22px 8px;font:600 10.5px 'DM Sans';letter-spacing:.12em;color:var(--mute);text-transform:uppercase}
+.pro{display:flex;align-items:center;gap:12px}.pro .av{width:48px;height:48px;font-size:16px}
+</style></head><body>
+<h1>JT Portal: version 2</h1><p class="n">Newsreader headings, DM Sans text, charcoal and ivory instead of black and white, and the Covenant crest orange (#E56621) as the one accent: the Mark button, active tab, PIN dots and the lead counter. Top row is light, bottom row is dark.</p><div class="row"><div class="phone light"><img class="bleed" src="jt-logo.svg" alt=""><div class="lock"><div class="av">JT</div><h2 class="serif">Good afternoon</h2><div class="sub">Enter your PIN</div><div class="dots"><i class="f"></i><i class="f"></i><i></i><i></i></div><div class="pad"><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b><b>8</b><b>9</b><b class="e"></b><b>0</b><b class="e">⌫</b></div><div class="cov">The Covenant Nation Abuja</div></div></div><div class="phone light"><img class="bleed" src="jt-logo.svg" alt=""><div class="top"><small>Sunday 9 December</small><h2 class="serif">Attendance</h2></div>
+<div class="card"><div class="stats"><div class="o"><b>124</b>First</div><div><b>98</b>Second</div><div><b>41</b>Both</div></div></div>
+<div class="seg"><span class="on">1st Service</span><span>2nd Service</span></div><div class="search">Search a name…</div>
+<div class="card"><div class="li"><i>AO</i>Ada Okafor<em>09:41</em></div><div class="li"><i>TB</i>Tunde Bello<em>09:38</em></div><div class="li"><i>CE</i>Chioma Eze<em>09:36</em></div></div>
+<div class="dock"><span class="a">Home</span><span>Members</span><span class="m">Mark</span><span>History</span><span>More</span></div></div><div class="phone light"><img class="bleed" src="jt-logo.svg" alt=""><div class="top"><h2 class="serif">Settings</h2></div>
+<div class="card"><div class="pro"><div class="av">JT</div><div><b>Jesus Tribe Abuja</b><br><small style="color:var(--mute)">Attendance desk</small></div></div></div>
+<div class="lab">Preferences</div><div class="grp"><div class="set"><i>◐</i>Appearance<em>Light</em></div><div class="set"><i>Aa</i>Service names<em>Edit</em></div></div>
+<div class="lab">Your data</div><div class="grp"><div class="set"><i>↓</i>Export<em></em></div><div class="set"><i>↺</i>Removed records<em></em></div><div class="set"><i>◎</i>Deleted members<em></em></div></div>
+<div class="cov">The Covenant Nation Abuja</div></div><div class="phone dark"><img class="bleed" src="jt-logo.svg" alt=""><div class="lock"><div class="av">JT</div><h2 class="serif">Good afternoon</h2><div class="sub">Enter your PIN</div><div class="dots"><i class="f"></i><i class="f"></i><i></i><i></i></div><div class="pad"><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b><b>8</b><b>9</b><b class="e"></b><b>0</b><b class="e">⌫</b></div><div class="cov">The Covenant Nation Abuja</div></div></div><div class="phone dark"><img class="bleed" src="jt-logo.svg" alt=""><div class="top"><small>Sunday 9 December</small><h2 class="serif">Attendance</h2></div>
+<div class="card"><div class="stats"><div class="o"><b>124</b>First</div><div><b>98</b>Second</div><div><b>41</b>Both</div></div></div>
+<div class="seg"><span class="on">1st Service</span><span>2nd Service</span></div><div class="search">Search a name…</div>
+<div class="card"><div class="li"><i>AO</i>Ada Okafor<em>09:41</em></div><div class="li"><i>TB</i>Tunde Bello<em>09:38</em></div><div class="li"><i>CE</i>Chioma Eze<em>09:36</em></div></div>
+<div class="dock"><span class="a">Home</span><span>Members</span><span class="m">Mark</span><span>History</span><span>More</span></div></div><div class="phone dark"><img class="bleed" src="jt-logo.svg" alt=""><div class="top"><h2 class="serif">Settings</h2></div>
+<div class="card"><div class="pro"><div class="av">JT</div><div><b>Jesus Tribe Abuja</b><br><small style="color:var(--mute)">Attendance desk</small></div></div></div>
+<div class="lab">Preferences</div><div class="grp"><div class="set"><i>◐</i>Appearance<em>Light</em></div><div class="set"><i>Aa</i>Service names<em>Edit</em></div></div>
+<div class="lab">Your data</div><div class="grp"><div class="set"><i>↓</i>Export<em></em></div><div class="set"><i>↺</i>Removed records<em></em></div><div class="set"><i>◎</i>Deleted members<em></em></div></div>
+<div class="cov">The Covenant Nation Abuja</div></div></div></body></html>
