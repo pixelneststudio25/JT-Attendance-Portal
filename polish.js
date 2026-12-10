@@ -11,10 +11,7 @@
   new MutationObserver(function(){
     var shown=!ov.classList.contains('hidden');
     if(wasShown&&!shown&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-      var fx=document.createElement('div');fx.className='unlock-fx';
-      fx.innerHTML='<svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="46"/><path d="M36 58l15 15 26-31"/></svg>';
-      document.body.appendChild(fx);buzz([12,40,12]);
-      fx.addEventListener('click',function(){fx.remove()});setTimeout(function(){fx.remove()},1700)}
+      buzz([12,40,12])}
     wasShown=shown}).observe(ov,{attributes:true,attributeFilter:['class']});
   /* wrong PIN: shake + buzz */
   var sub=$('pinSubText');

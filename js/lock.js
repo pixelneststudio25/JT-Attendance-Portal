@@ -46,7 +46,8 @@
   function tryPIN(pin) {
     if (CONFIG.ADMIN_PINS.includes(pin)) {
       resetEntry('');
-      setTimeout(unlock, 400);
+      document.querySelector('.pin-lock').classList.add('open');
+      setTimeout(unlock, 750);
     } else {
       resetEntry('Incorrect PIN. Try again.', true);
     }
@@ -67,7 +68,7 @@
     subText.classList.remove('error');
   });
 
-  subText.textContent = 'Enter your PIN to continue';
+  subText.textContent = 'Enter your PIN';
   overlay.classList.remove('hidden');
   $('appShell').style.display = 'none';
 })();

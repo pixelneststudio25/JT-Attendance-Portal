@@ -167,3 +167,8 @@
 .hist-sug .hist-av{width:34px;height:34px;font-size:.7rem}
 .hist-sug .hist-main{display:flex;flex-direction:column}
 @media (prefers-reduced-motion:reduce){.hist-panel.on{animation:none}.skel .sk,.skel .hist-av,.hist-tile.skel{animation:none}}
+
+/* The page is the only scroller: lists never trap the swipe */
+.search-results{max-height:none;overflow:visible;overscroll-behavior:auto}
+.search-results::after{display:none}
+.search-results .results-head,.search-results .expected-head{position:static}

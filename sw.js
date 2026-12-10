@@ -2,7 +2,7 @@
    - app files: network first, cached copy when offline
    - fonts and CDN libraries: cached after first load
    - Apps Script backend: never cached */
-const VERSION = 'jt-v3-5';
+const VERSION = 'jt-v3-6';
 const SHELL = ['./', 'index.html', 'style.css', 'theme.css', 'lock.css', 'screens.css', 'js/core.js', 'js/lock.js', 'js/desk.js', 'js/members.js', 'js/pages.js', 'js/net.js', 'js/features.js', 'js/history.js', 'theme.js', 'shell.js', 'sheets.js', 'polish.js', 'extras.js', 'tour.js', 'icons.css',
   'site.webmanifest', 'jt.png', 'assets/jt-logo.svg', 'assets/jt-letters.svg', 'assets/crest-for-light.png',
   'assets/crest-for-dark.png', 'assets/icon-192.png', 'assets/icon-512.png'];
