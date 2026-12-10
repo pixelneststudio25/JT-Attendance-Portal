@@ -1,5 +1,9 @@
 # JT Attendance Portal: Upgrade Plan
 
+## Status (December 2026)
+Built: Stage 1 (data safety and flow), Stage 2 (look and feel, thin line icons), Stage 3 (offline mode, Expected today, Follow-up, export and backup, Just marked strip, swipe to remove, streak badges, Sunday live), plus cleanup (script split into `js/`, old Change PIN code removed, README, counting-rule tests).
+Still to check on real data: marking offline then syncing, a Combined Sunday, the backend actions on the live Sheet.
+
 ## 1. Ground rules
 - Goal: flexible, premium and as frictionless as possible.
 - Stack: current HTML/CSS/JS on Vercel, Google Apps Script and Google Sheets.

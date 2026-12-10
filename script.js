@@ -526,6 +526,7 @@ function navigateTo(pageId) {
     pageReports:   'Reports',
     pageSettings:  'Settings',
     pageHistory:   'History',
+    pageFollowup:  'Follow-up',
   };
   $('headerPageTitle').textContent = titles[pageId] || '';
 
@@ -629,13 +630,24 @@ function setupHomeEvents() {
 
 function runSearch(query) {
   const results = $('searchResults');
-  if (!query) { results.innerHTML = ''; return; }
+  if (!query) { renderExpected(); return; }
 
-  const q = query.toLowerCase();
-  const matches = STATE.members.filter(m =>
-    m.name?.toLowerCase().includes(q) ||
-    String(m.phone || '').replace(/\s/g,'').includes(q.replace(/\s/g,''))
-  ).slice(0, 12);
+  const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const toks = norm(query).split(/\s+/).filter(Boolean);
+  const qDigits = query.replace(/\D/g, '');
+  const scored = [];
+  STATE.members.forEach(m => {
+    const name = norm(m.name), digits = String(m.phone || '').replace(/\D/g, '');
+    let score = 0;
+    if (qDigits.length >= 3 && /^[\d\s+()-]+$/.test(query)) {
+      if (digits.endsWith(qDigits)) score = 90; else if (digits.includes(qDigits)) score = 60;
+    } else if (toks.every(t => name.includes(t))) {
+      const words = name.split(/\s+/);
+      score = name.startsWith(toks.join(' ')) ? 100 : toks.every(t => words.some(w => w.startsWith(t))) ? 80 : 50;
+    }
+    if (score) scored.push({ m, score });
+  });
+  const matches = scored.sort((a, b) => b.score - a.score || a.m.name.localeCompare(b.m.name)).slice(0, 12).map(x => x.m);
 
   if (!matches.length) {
     results.innerHTML = `<div class="empty-state"><i class="fa-solid fa-user-slash"></i><p>No member found for "${escHtml(query)}"</p><button class="btn-primary btn-sm" id="addFromSearchBtn" data-q="${escHtml(query)}" type="button">Add "${escHtml(query)}" as a new member</button></div>`;
@@ -2060,4 +2072,111 @@ document.addEventListener('click', e => {
   $('addMemberBtn').click();
   const q = b.dataset.q;
   if (/^[\d\s+()-]{6,}$/.test(q)) $('mPhone').value = q; else $('mName').value = q;
+});
+
+
+/* ── Expected today: regulars (3 of the last 6 Sundays) not yet marked ── */
+STATE.expected = [];
+try { STATE.expected = JSON.parse(localStorage.getItem('jt_expected') || '[]'); } catch (e) {}
+
+function renderExpected() {
+  const results = $('searchResults');
+  const people = STATE.expected.map(id => STATE.members.find(m => String(m.id) === String(id)))
+    .filter(m => m && !STATE.todayLog.some(l => l.id == m.id && l.service === STATE.selectedService));
+  if (!STATE.expected.length) { results.innerHTML = ''; return; }
+  if (!people.length) { results.innerHTML = '<div class="expected-head">Expected today</div><p class="expected-done">Everyone expected is here.</p>'; return; }
+  results.innerHTML = `<div class="expected-head">Expected today <span>${people.length}</span></div>` +
+    people.slice(0, 8).map(buildResultCard).join('');
+  results.querySelectorAll('.mark-btn:not(.already-marked)').forEach(btn => {
+    btn.addEventListener('click', () => markAttendance(btn.dataset.id));
+  });
+}
+
+async function loadExpected() {
+  try {
+    const list = await hPost({ action: 'expectedToday' });
+    STATE.expected = list.map(x => String(x.id));
+    localStorage.setItem('jt_expected', JSON.stringify(STATE.expected));
+  } catch (e) { /* keep the last saved list */ }
+  const box = $('searchInput');
+  if (box && !box.value.trim()) renderExpected();
+}
+setTimeout(loadExpected, 4000);
+setInterval(loadExpected, 5 * 60 * 1000);
+
+
+/* ── Follow-up: absentees + birthdays ── */
+function fuRow(m, sub, extra) {
+  const num = String(m.phone || m.parentPhone || '').replace(/[^\d+]/g, '');
+  return `<div class="fu-row"><div class="result-avatar">${getInitials(m.name)}</div>
+    <div class="fu-info"><div class="fu-name">${escHtml(m.name)}</div><div class="fu-sub">${escHtml(sub)}</div></div>
+    ${num ? `<a class="fu-call" href="tel:${escHtml(num)}" aria-label="Call ${escHtml(m.name)}">Call</a>` : '<span class="fu-sub">No phone</span>'}</div>`;
+}
+function nice(d) { return new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }
+
+async function loadFollowup() {
+  const box = $('fuAbsentees'), bd = $('fuBirthdays');
+  /* birthdays: today and the next 6 days, from the member list */
+  const t0 = new Date(formatDate(new Date()) + 'T12:00:00'), days = [];
+  for (let i = 0; i < 7; i++) { const d = new Date(t0); d.setDate(t0.getDate() + i); days.push(d); }
+  const hits = [];
+  STATE.members.forEach(m => {
+    const mm = /^\d{4}-(\d{2})-(\d{2})/.exec(m.dob || '');
+    if (!mm) return;
+    days.forEach((d, i) => { if (d.getMonth() + 1 === +mm[1] && d.getDate() === +mm[2]) hits.push({ m, i, d }); });
+  });
+  hits.sort((a, b) => a.i - b.i);
+  bd.innerHTML = hits.length ? hits.map(h => fuRow(h.m, (h.i === 0 ? 'Today' : h.d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })))).join('')
+    : '<div class="empty-state"><p>No birthdays this week</p></div>';
+  box.innerHTML = '<div class="empty-state"><p>Loading…</p></div>';
+  try {
+    const list = await hPost({ action: 'absentees' });
+    const rows = list.map(a => ({ a, m: STATE.members.find(x => String(x.id) === String(a.id)) })).filter(x => x.m);
+    box.innerHTML = rows.length ? rows.map(x => fuRow(x.m, `Missed ${x.a.missed} Sundays · ${x.a.lastSeen ? 'last seen ' + nice(x.a.lastSeen) : 'never attended'}`)).join('')
+      : '<div class="empty-state"><p>Nobody has missed 3 Sundays in a row</p></div>';
+  } catch (e) {
+    box.innerHTML = '<div class="empty-state"><p>Could not load. Check your connection.</p></div>';
+  }
+}
+
+
+/* ── Export & backup ── */
+function csvCell(v, asText) {
+  let t = String(v ?? '');
+  if (asText && t) t = '="' + t.replace(/"/g, '""') + '"';
+  else if (/[",\r\n]/.test(t)) t = '"' + t.replace(/"/g, '""') + '"';
+  return t;
+}
+function toCsv(tbl, textCols) {
+  const isText = i => (textCols || []).includes(tbl.headers[i]);
+  return '\ufeff' + [tbl.headers.map(h => csvCell(h)).join(','), ...tbl.rows.map(r => r.map((v, i) => csvCell(v, isText(i))).join(','))].join('\r\n');
+}
+function downloadFile(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: name });
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+function exportRange() {
+  const today = formatDate(new Date()), [y, m] = today.split('-');
+  const v = $('exportRange').value;
+  if (v === 'month') return { from: `${y}-${m}-01` };
+  if (v === 'year') return { from: `${y}-01-01` };
+  if (v === '3m') { const d = new Date(today + 'T12:00:00'); d.setMonth(d.getMonth() - 3); return { from: formatDate(d) }; }
+  return {};
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-export]');
+  if (!b) return;
+  const kind = b.dataset.export, label = b.textContent;
+  b.disabled = true; b.textContent = 'Preparing…';
+  try {
+    const data = await hPost({ action: 'exportData', kind, ...exportRange() });
+    const stamp = formatDate(new Date());
+    if (kind === 'all') downloadFile(`jt-backup-${stamp}.json`, JSON.stringify(data, null, 2), 'application/json');
+    else downloadFile(`jt-${kind}-${stamp}.csv`, toCsv(data, kind === 'members' ? ['Phone', 'Parent Phone'] : []), 'text/csv;charset=utf-8');
+    showToast('Download ready', 'success');
+  } catch (err) {
+    showToast(err.type === 'app' ? err.message : 'No connection. Try again when online.', 'error');
+  }
+  b.disabled = false; b.textContent = label;
 });

@@ -140,6 +140,9 @@ var BATCH2 = {
   setDayType: function (p) { return setDayType_(p); },
   listAttendance: function (p) { return listAttendance_(p); },
   memberProfile: function (p) { return memberProfile_(p); },
+  exportData: function (p) { return exportData_(p); },
+  absentees: function () { return absentees_(); },
+  expectedToday: function () { return expectedToday_(); },
   listRemoved: function (p) { return listRemoved_(p); },
   addAttendanceOn: function (p) { return addAttendanceOn_(p); }
 };
@@ -249,6 +252,91 @@ function listRemoved_(p) {
     if (rec.date === p.date) out.push({ auditId: r[0], name: rec.name, service: rec.service });
   });
   return ok(out);
+}
+
+// Members who attended at least 3 of the last 6 Sundays (not counting today).
+function expectedFrom_(rows, activeIds, today) {
+  var d = new Date(today + 'T12:00:00Z');
+  d.setUTCDate(d.getUTCDate() - (d.getUTCDay() === 0 ? 7 : d.getUTCDay()));
+  var sundays = {};
+  for (var i = 0; i < 6; i++) { sundays[d.toISOString().slice(0, 10)] = true; d.setUTCDate(d.getUTCDate() - 7); }
+  var seen = {};
+  rows.forEach(function (r) {
+    if (!sundays[r.date] || !activeIds[r.id]) return;
+    (seen[r.id] = seen[r.id] || {})[r.date] = true;
+  });
+  return Object.keys(seen).map(function (id) { return { id: id, count: Object.keys(seen[id]).length }; })
+    .filter(function (x) { return x.count >= 3; })
+    .sort(function (a, b) { return b.count - a.count; }).slice(0, 80);
+}
+
+function expectedToday_() {
+  var active = {};
+  getMembersRaw().forEach(function (m) { active[m.id] = true; });
+  var rows = getSheet(SHEETS.ATTENDANCE).getDataRange().getValues().slice(1).map(function (r) {
+    return { id: String(r[A.MEMBER_ID]), date: formatDateSafe(r[A.DATE]) };
+  });
+  return ok(expectedFrom_(rows, active, getTodayString()));
+}
+
+// Members who missed the last 3+ recorded Sundays in a row (a recorded Sunday = any Sunday with attendance in the log).
+function absenteesFrom_(rows, members, today) {
+  var held = {}, seen = {};
+  rows.forEach(function (r) {
+    if (r.date >= today || new Date(r.date + 'T12:00:00Z').getUTCDay() !== 0) return;
+    held[r.date] = true;
+    (seen[r.id] = seen[r.id] || {})[r.date] = true;
+  });
+  var sundays = Object.keys(held).sort().reverse();
+  var out = [];
+  members.forEach(function (m) {
+    var missed = 0, last = null;
+    for (var i = 0; i < sundays.length; i++) {
+      if (m.dateJoined && sundays[i] < m.dateJoined) break;
+      if (seen[m.id] && seen[m.id][sundays[i]]) { last = sundays[i]; break; }
+      missed++;
+    }
+    if (missed >= 3) {
+      if (!last) Object.keys(seen[m.id] || {}).forEach(function (d) { if (!last || d > last) last = d; });
+      out.push({ id: m.id, missed: missed, lastSeen: last });
+    }
+  });
+  return out.sort(function (a, b) { return a.missed - b.missed; }).reverse().slice(0, 150);
+}
+
+function absentees_() {
+  var rows = getSheet(SHEETS.ATTENDANCE).getDataRange().getValues().slice(1).map(function (r) {
+    return { id: String(r[A.MEMBER_ID]), date: formatDateSafe(r[A.DATE]) };
+  });
+  return ok(absenteesFrom_(rows, getMembersRaw(), getTodayString()));
+}
+
+// Export: plain tables for CSV files and the full backup.
+function exportData_(p) {
+  var from = p.from || '', to = p.to || '9999-12-31';
+  var inRange = function (d) { return d >= from && d <= to; };
+  function hhmm(ts) { return ts instanceof Date ? Utilities.formatDate(ts, TZ, 'HH:mm') : ''; }
+  function build(kind) {
+    if (kind === 'attendance') {
+      var s = getSheet(SHEETS.ATTENDANCE), rows = s ? s.getDataRange().getValues().slice(1) : [];
+      return { headers: ['Date', 'Member ID', 'Name', 'Service', 'Time'], rows: rows.map(function (r) {
+        return [formatDateSafe(r[A.DATE]), String(r[A.MEMBER_ID]), r[A.NAME], r[A.SERVICE], hhmm(r[A.TIMESTAMP])]; })
+        .filter(function (r) { return inRange(r[0]); }) };
+    }
+    if (kind === 'offerings') {
+      var o = getSheet(SHEETS.OFFERINGS), orows = o ? o.getDataRange().getValues().slice(1) : [];
+      return { headers: ['Date', 'Service', 'Amount', 'Time', 'Recorded By'], rows: orows.map(function (r) {
+        return [formatDateSafe(r[O.DATE]), r[O.SERVICE], Number(r[O.AMOUNT]) || 0, hhmm(r[O.TIMESTAMP]), r[O.RECORDED_BY] || '']; })
+        .filter(function (r) { return inRange(r[0]); }) };
+    }
+    var m = getSheet(SHEETS.MEMBERS), mrows = m ? m.getDataRange().getValues().slice(1) : [];
+    return { headers: ['Member ID', 'Name', 'Phone', 'Parent Phone', 'Gender', 'Email', 'Address', 'Date of Birth', 'Date Joined', 'Status'],
+      rows: mrows.map(function (r) { return [String(r[M.ID]), r[M.NAME], String(r[M.PHONE] || ''), String(r[M.PARENT_PHONE] || ''), r[M.GENDER] || '',
+        r[M.EMAIL] || '', r[M.ADDRESS] || '', formatDateSafe(r[M.DOB]), formatDateSafe(r[M.DATE_JOINED]), r[M.STATUS] || 'active']; }) };
+  }
+  if (p.kind === 'all') return ok({ exportedAt: new Date().toISOString(), attendance: build('attendance'), offerings: build('offerings'), members: build('members') });
+  if (['attendance', 'offerings', 'members'].indexOf(p.kind) === -1) return fail('INVALID_KIND', 'Unknown export');
+  return ok(build(p.kind));
 }
 
 // Adds attendance for any past date (backfill a missed Sunday).

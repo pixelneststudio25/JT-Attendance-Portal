@@ -2,7 +2,7 @@
   var $=function(i){return document.getElementById(i)};
   document.body.dataset.page='pageHome';
   /* page tracking (counter strip only on Home) */
-  var orig=navigateTo;navigateTo=function(id){orig(id);document.body.dataset.page=id};
+  var orig=navigateTo;navigateTo=function(id){orig(id);document.body.dataset.page=id;if(id==='pageFollowup'&&typeof loadFollowup==='function')loadFollowup()};
   /* haptics */
   var buzz=function(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
   document.addEventListener('click',function(e){if(e.target.closest('.pin-btn,.tab-mark'))buzz(8)});

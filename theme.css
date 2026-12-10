@@ -146,7 +146,6 @@ body:not([data-page="pageHome"]) .counter-strip{display:none}
 /* ===== Part 2: Settings, empty states, tablet ===== */
 #pageSettings>.card{background:none;border:0;box-shadow:none;padding:0}
 .settings-title{display:none}
-.settings-group:has(#changePinBtn){display:none}
 .settings-group{background:var(--bg-surface);border:1px solid var(--border);border-radius:22px;padding:4px 16px 8px;margin:0 0 14px}
 .settings-group-title{font:600 11px 'DM Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted);padding:14px 0 6px;border:0}
 .settings-group .setting-row{padding:12px 0;border-top:1px solid var(--border)}
@@ -221,3 +220,44 @@ body:not([data-page="pageHome"]) .counter-strip{display:none!important}
 .sync-banner.warn{border-color:var(--orange);color:var(--text-primary)}
 .sync-banner button{flex:none;padding:7px 14px;border:0;border-radius:999px;background:var(--orange);color:#fff;font:700 12px 'DM Sans',sans-serif;cursor:pointer}
 .sync-banner[hidden]{display:none}
+
+.expected-head{display:flex;align-items:center;gap:8px;margin:14px 2px 8px;font:600 11px 'DM Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted)}
+.expected-head span{padding:1px 8px;border-radius:999px;background:var(--orange-dim);color:var(--orange);letter-spacing:0}
+.expected-done{padding:10px 2px;color:var(--text-muted);font-size:13px}
+
+/* follow-up lists */
+.fu-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border)}.fu-row:first-child{border-top:0}
+.fu-info{flex:1;min-width:0}.fu-name{font-weight:600;font-size:15px}.fu-sub{font-size:12.5px;color:var(--text-muted)}
+.fu-call{flex:none;padding:8px 16px;border-radius:999px;border:1px solid var(--orange);color:var(--orange);font:700 12px 'DM Sans',sans-serif;text-decoration:none}
+.fu-call:active{background:var(--orange-dim)}
+
+.export-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 8px}
+.export-grid button{padding:12px 8px;font-size:13px}.export-grid [data-export="all"]{grid-column:1/-1}
+.export-note{margin:4px 0 8px;line-height:1.5}
+
+/* ── Extras: just marked, streak badge, Sunday live ── */
+.recent-strip{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 2px 0}
+.recent-strip:empty{display:none}
+.recent-label{font:500 12px 'DM Sans',sans-serif;color:var(--text-muted);margin-right:2px}
+.recent-chip{display:inline-flex;align-items:baseline;gap:5px;padding:4px 11px;border-radius:999px;background:var(--bg-elevated);border:1px solid var(--border);font:500 13px 'DM Sans',sans-serif;color:var(--text-primary)}
+.recent-chip em{font-style:normal;font-size:11px;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.streak-badge{display:block;width:fit-content;margin:2px 0 10px;padding:4px 12px;border-radius:999px;background:var(--orange-dim);color:var(--orange);font:600 12px 'DM Sans',sans-serif}
+.log-item{touch-action:pan-y}
+
+.counter-strip{position:relative}
+.live-open{position:absolute;top:5px;right:4px;width:24px;height:24px;display:grid;place-items:center;border-radius:10px;border:0;background:transparent;color:var(--text-muted);font-size:15px;cursor:pointer}
+.live-open:hover,.live-open:focus-visible{background:var(--bg-hover);color:var(--text-primary)}
+.sheet-row#liveRow i{font-size:16px}
+
+.live-mode{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1.6vh,16px);padding:env(safe-area-inset-top,0) 24px env(safe-area-inset-bottom,0);background:var(--bg-base);color:var(--text-primary);text-align:center}
+.live-close{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:16px;padding:8px 16px;border-radius:999px;border:1px solid var(--border-hover);background:var(--bg-surface);color:var(--text-secondary);font:500 13px 'DM Sans',sans-serif;cursor:pointer}
+.live-date{font:500 clamp(15px,2.4vh,20px) 'DM Sans',sans-serif;color:var(--text-secondary)}
+.live-num{font:500 clamp(90px,min(36vh,60vw),340px)/.9 Newsreader,Georgia,serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.live-cap{font:500 clamp(15px,2.4vh,20px) 'DM Sans',sans-serif;color:var(--text-muted)}
+.live-row{display:flex;gap:clamp(24px,8vw,72px);margin-top:clamp(8px,3vh,28px)}
+.live-row div{display:flex;flex-direction:column;align-items:center;gap:2px}
+.live-row b{font:500 clamp(34px,8vh,72px)/1 Newsreader,Georgia,serif;font-variant-numeric:tabular-nums}
+.live-row span{font:500 clamp(12px,1.9vh,16px) 'DM Sans',sans-serif;color:var(--text-muted)}
+/* 4 digits need a narrower size */
+.live-num[data-d="4"]{font-size:clamp(70px,min(32vh,44vw),300px)}
+@media (orientation:landscape) and (max-height:520px){.live-num{font-size:34vh}.live-row{margin-top:0}}

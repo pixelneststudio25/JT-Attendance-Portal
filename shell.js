@@ -20,6 +20,6 @@
     navigateTo('pageHome');window.scrollTo({top:0,behavior:'smooth'});
     var s=document.getElementById('searchInput');if(s)setTimeout(function(){s.focus()},120)});
   // More shows as active on its own pages
-  var own={pageOfferings:1,pageAnalytics:1,pageReports:1,pageSettings:1},orig=navigateTo;
+  var own={pageOfferings:1,pageAnalytics:1,pageReports:1,pageSettings:1,pageFollowup:1},orig=navigateTo;
   navigateTo=function(id){orig(id);more.classList.toggle('active',!!own[id])};
 })();
