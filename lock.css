@@ -17,7 +17,7 @@
 .pin-overlay .pin-sub.error{color:var(--red,#e5484d)}
 .pin-overlay .pin-grid{width:100%;display:grid;grid-template-columns:repeat(3,1fr);justify-items:center;gap:clamp(2px,1vh,12px) 0}
 .pin-overlay .pin-btn{width:clamp(56px,9vh,84px);height:clamp(56px,9vh,84px);border:0;border-radius:50%;background:none;box-shadow:none;
-  color:var(--text-primary);font:500 clamp(28px,4.4vh,38px) 'Hanken Grotesk',sans-serif;font-variant-numeric:lining-nums;transition:transform .12s,background .18s;animation:lkKey .45s ease backwards}
+  color:var(--text-primary);font:500 clamp(28px,4.4vh,38px) 'Inter',sans-serif;font-variant-numeric:lining-nums;transition:transform .12s,background .18s;animation:lkKey .45s ease backwards}
 .pin-overlay .pin-btn:active{transform:scale(.9);background:var(--orange-dim)}
 .pin-overlay .pin-btn--empty{visibility:hidden}
 .pin-overlay .pin-btn--del{font-size:24px;color:var(--text-muted)}

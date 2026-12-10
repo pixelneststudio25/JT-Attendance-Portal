@@ -112,7 +112,7 @@ Still to check on real data: marking offline then syncing, a Combined Sunday, th
 Stronger security, member photos, Covenant theme, WhatsApp follow-up, member groups and roles, first-timer follow-up status.
 
 ## Design decisions (approved)
-- Fonts: Newsreader headings, Hanken Grotesk text. Calm and premium, like the Apex reference.
+- Fonts: Newsreader headings, Inter text. Calm and premium, like the Apex reference.
 - Colours: charcoal #1C1B19 and ivory #F2EEE6 (no pure black or white). Accent: Covenant crest orange #E56621 on the Mark button, active tab, PIN dots, lead counter and member initials only.
 - Themes: light and dark for launch, following the phone setting with a manual override.
 - Logo: traced vector `jt-logo.svg` (currentColor), used as a faint background bleed (about 6-7%). Covenant Nation logo on the lock screen foot and Settings, no extra text.

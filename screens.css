@@ -11,7 +11,7 @@
 .search-results .results-head,.search-results .expected-head{
   position:sticky;top:-4px;z-index:2;margin:0 -2px;padding:8px 2px 6px;
   background:var(--bg-surface);
-  font:600 11px 'Hanken Grotesk',sans-serif;letter-spacing:0;text-transform:none;color:var(--text-muted);
+  font:600 11px 'Inter',sans-serif;letter-spacing:0;text-transform:none;color:var(--text-muted);
 }
 .search-results::after{
   content:"";flex:0 0 0;position:sticky;bottom:0;height:34px;margin-top:-34px;pointer-events:none;opacity:0;
@@ -40,7 +40,7 @@
 .hist-cal-btn{
   display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;
   border:1px solid var(--border);background:var(--bg-elevated);color:var(--text-primary);
-  font:600 .76rem 'Hanken Grotesk',sans-serif;transition:border-color .2s,transform .1s;
+  font:600 .76rem 'Inter',sans-serif;transition:border-color .2s,transform .1s;
 }
 .hist-cal-btn svg{color:var(--orange);flex:none}
 .hist-cal-btn:active{transform:scale(.96)}
@@ -78,11 +78,11 @@
 .hist-tab{
   flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 14px;
   border-radius:999px;border:1px solid transparent;white-space:nowrap;
-  font:600 .76rem 'Hanken Grotesk',sans-serif;color:var(--text-secondary);transition:background .2s,color .2s,border-color .2s;
+  font:600 .76rem 'Inter',sans-serif;color:var(--text-secondary);transition:background .2s,color .2s,border-color .2s;
 }
 .hist-tab .n{
   font-style:normal;min-width:22px;padding:2px 7px;border-radius:999px;text-align:center;
-  font:700 10.5px 'Hanken Grotesk',sans-serif;background:color-mix(in srgb,var(--text-primary) 8%,transparent);color:var(--text-secondary);
+  font:700 10.5px 'Inter',sans-serif;background:color-mix(in srgb,var(--text-primary) 8%,transparent);color:var(--text-secondary);
 }
 .hist-tab.on{background:var(--orange-dim);color:var(--orange);border-color:var(--border-active)}
 .hist-tab.on .n{background:var(--orange);color:#fff}
@@ -95,7 +95,7 @@
   width:100%;min-height:46px;margin-bottom:12px;border-radius:16px;
   display:flex;align-items:center;justify-content:center;gap:8px;
   border:1.5px dashed var(--border-active);background:var(--orange-dim);color:var(--orange);
-  font:700 .8rem 'Hanken Grotesk',sans-serif;transition:transform .1s,background .2s;
+  font:700 .8rem 'Inter',sans-serif;transition:transform .1s,background .2s;
 }
 .hist-add:active{transform:scale(.98);background:var(--orange-dim-25)}
 
@@ -106,7 +106,7 @@
 }
 .hist-av{
   width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;
-  font:700 .76rem 'Hanken Grotesk',sans-serif;background:var(--orange-dim);color:var(--orange);
+  font:700 .76rem 'Inter',sans-serif;background:var(--orange-dim);color:var(--orange);
 }
 .hist-av.naira{font:500 18px Newsreader,Georgia,serif}
 .hist-main{flex:1;min-width:0}
@@ -116,7 +116,7 @@
 .hist-acts{display:flex;gap:6px;flex:none}
 .hist-act{
   min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--border-hover);background:transparent;
-  color:var(--text-primary);font:600 .72rem 'Hanken Grotesk',sans-serif;transition:transform .1s,background .2s;
+  color:var(--text-primary);font:600 .72rem 'Inter',sans-serif;transition:transform .1s,background .2s;
 }
 .hist-act:active{transform:scale(.94)}
 .hist-act.danger{color:var(--red);border-color:color-mix(in srgb,var(--red) 38%,transparent)}
@@ -124,7 +124,7 @@
 .hist-total{
   display:flex;align-items:baseline;justify-content:space-between;padding:4px 4px 2px;
 }
-.hist-total small{font:600 10.5px 'Hanken Grotesk',sans-serif;letter-spacing:0;text-transform:none;color:var(--text-muted)}
+.hist-total small{font:600 10.5px 'Inter',sans-serif;letter-spacing:0;text-transform:none;color:var(--text-muted)}
 .hist-total b{font:500 26px Newsreader,Georgia,serif;color:var(--green)}
 .hist-error{padding:26px 10px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
 .hist-error p{margin:0;font-size:.82rem;color:var(--text-secondary)}
@@ -144,10 +144,10 @@
 .cal-arrow{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--border);background:var(--bg-elevated);color:var(--text-primary)}
 .cal-arrow:disabled{opacity:.3}
 .cal-dow,.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
-.cal-dow span{font:600 10px 'Hanken Grotesk',sans-serif;letter-spacing:.08em;color:var(--text-muted);padding:4px 0}
+.cal-dow span{font:600 10px 'Inter',sans-serif;letter-spacing:.08em;color:var(--text-muted);padding:4px 0}
 .cal-day{
   aspect-ratio:1;min-height:40px;border-radius:50%;border:1px solid transparent;background:none;
-  font:500 .86rem 'Hanken Grotesk',sans-serif;color:var(--text-primary);transition:background .15s,transform .1s;
+  font:500 .86rem 'Inter',sans-serif;color:var(--text-primary);transition:background .15s,transform .1s;
 }
 .cal-day.sun{color:var(--orange);font-weight:700}
 .cal-day.today{border-color:var(--border-active)}
@@ -157,7 +157,7 @@
 
 /* add-record sheet */
 .hist-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:16px;background:var(--bg-elevated);border:1px solid var(--border)}
-.hist-seg button{min-height:42px;border-radius:12px;font:600 .8rem 'Hanken Grotesk',sans-serif;color:var(--text-secondary);transition:background .2s,color .2s}
+.hist-seg button{min-height:42px;border-radius:12px;font:600 .8rem 'Inter',sans-serif;color:var(--text-secondary);transition:background .2s,color .2s}
 .hist-seg button.on{background:var(--orange);color:#fff;box-shadow:0 6px 14px var(--orange-glow)}
 .hist-suggest{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:230px;overflow-y:auto}
 .hist-sug{
@@ -175,7 +175,7 @@
 
 /* Ask sheet (replaces browser prompt) */
 .ask-sheet{padding:14px 18px calc(18px + env(safe-area-inset-bottom,0px));gap:10px}
-.ask-label{font:500 13px 'Hanken Grotesk',sans-serif;color:var(--text-secondary)}
-.ask-input{width:100%;font:500 22px 'Hanken Grotesk',sans-serif;font-variant-numeric:tabular-nums}
+.ask-label{font:500 13px 'Inter',sans-serif;color:var(--text-secondary)}
+.ask-input{width:100%;font:500 22px 'Inter',sans-serif;font-variant-numeric:tabular-nums}
 .ask-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:6px}
 .ask-actions button{min-height:48px;border-radius:14px}
