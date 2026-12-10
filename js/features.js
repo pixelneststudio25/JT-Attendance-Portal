@@ -55,6 +55,31 @@ document.addEventListener('click', async e => {
 });
 
 
+
+/* Small bottom sheet that replaces the plain browser prompt */
+function askSheet({ title, label, value = '', type = 'text', placeholder = '', cta = 'Save' }) {
+  return new Promise(resolve => {
+    const back = document.createElement('div'); back.className = 'pick-backdrop';
+    const sheet = document.createElement('div'); sheet.className = 'pick-sheet ask-sheet';
+    sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true');
+    sheet.innerHTML = `<div class="pick-title"></div><label class="ask-label"></label>
+      <input class="form-input ask-input" ${type === 'number' ? 'type="number" inputmode="numeric" min="1"' : 'type="text"'} autocomplete="off">
+      <div class="ask-actions"><button type="button" class="btn-secondary ask-cancel">Cancel</button><button type="button" class="btn-primary ask-ok"></button></div>`;
+    sheet.querySelector('.pick-title').textContent = title;
+    sheet.querySelector('.ask-label').textContent = label;
+    sheet.querySelector('.ask-ok').textContent = cta;
+    const input = sheet.querySelector('.ask-input'); input.value = value; input.placeholder = placeholder;
+    document.body.append(back, sheet);
+    requestAnimationFrame(() => { back.classList.add('show'); sheet.classList.add('show'); input.focus(); input.select(); });
+    let done = false;
+    const close = v => { if (done) return; done = true; back.classList.remove('show'); sheet.classList.remove('show'); setTimeout(() => { back.remove(); sheet.remove(); }, 260); resolve(v); };
+    sheet.querySelector('.ask-ok').onclick = () => close(input.value);
+    sheet.querySelector('.ask-cancel').onclick = () => close(null);
+    back.onclick = () => close(null);
+    input.onkeydown = e => { if (e.key === 'Enter') close(input.value); else if (e.key === 'Escape') close(null); };
+  });
+}
+
 /* ── Stage 1: History (any date) ── */
 async function hPost(payload, write) {
   if (write) payload.requestId = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random();
@@ -84,8 +109,9 @@ document.addEventListener('click', async e => {
     historyAct(`Void this offering on ${date}?`, () => hPost({ action: 'voidOffering', id, reason: 'Voided from History' }, true), 'Offering voided');
   } else if (t.closest('.hist-off-edit')) {
     const b = t.closest('.hist-off-edit');
-    const amount = Number(prompt('New amount (₦)', b.dataset.amount));
-    if (!(amount > 0)) return;
+    const typed = await askSheet({ title: 'Edit offering', label: 'Amount in naira (₦)', value: b.dataset.amount, type: 'number', cta: 'Continue' });
+    const amount = Number(typed);
+    if (typed === null || !(amount > 0)) return;
     historyAct(`Change offering to ₦${amount.toLocaleString()}?`, () => hPost({ action: 'editOffering', id: b.dataset.id, amount, reason: 'Edited from History' }, true), 'Offering updated');
   } else if (t.closest('.hist-restore')) {
     const a = t.closest('.hist-restore').dataset.audit;
@@ -135,7 +161,7 @@ document.addEventListener('click', async e => {
   if (e.target.id !== 'dayTypeBtn') return;
   let type = 'Combined', occasion = '';
   if (STATE.dayType === 'Combined') { if (!confirm('Switch back to a normal Sunday (First and Second services)?')) return; type = 'Normal'; }
-  else { const o = prompt('Combined Sunday: what is the occasion? (e.g. Thanksgiving)', ''); if (o === null) return; occasion = o.trim(); }
+  else { const o = await askSheet({ title: 'Combined Sunday', label: 'What is the occasion?', placeholder: 'e.g. Thanksgiving', cta: 'Start' }); if (o === null) return; occasion = o.trim(); }
   try {
     await hPost({ action: 'setDayType', type, occasion, date: formatDate(new Date()) }, true);
     STATE.dayType = type; STATE.occasion = occasion; applyDayType();
