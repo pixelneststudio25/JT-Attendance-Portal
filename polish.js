@@ -23,7 +23,7 @@
     .observe(sub,{childList:true,characterData:true,subtree:true});
   /* counters: roll up + total + both */
   var vals=['cnt1st','cnt2nd','cntComb'].map($);
-  function roll(el,to){var from=+el.dataset.v||0;el.dataset.v=to;if(from===to||matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=to;return}
+  function roll(el,to){var from=+el.dataset.v||0;if(from===to&&el.textContent===String(to))return;el.dataset.v=to;if(from===to||matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=to;return}
     var t0=performance.now();(function f(t){var p=Math.min(1,(t-t0)/450);el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)}
   var busy=false;
   function refresh(){
@@ -35,8 +35,6 @@
     [vals[0].closest('.counter-item'),vals[1].closest('.counter-item'),$('bothItem')].forEach(function(n){n.style.display=comb?'none':''});
     vals[2].closest('.counter-item').style.display=comb?'':'none';
     busy=false}
-  var tgt=$('counterStrip');
-  new MutationObserver(function(){if(!busy)refresh()}).observe(tgt,{childList:true,characterData:true,subtree:true});
   setInterval(refresh,1500);refresh();
   /* pull to refresh */
   var ptr=document.createElement('div');ptr.className='ptr';ptr.textContent='Refreshing…';document.body.appendChild(ptr);

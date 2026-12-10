@@ -135,3 +135,10 @@ body:not([data-page="pageHome"]) .counter-strip{display:none}
 .ptr.show{transform:translate(-50%,0)}
 @media (min-width:900px){.page#pageHome{max-width:760px;margin:0 auto}}
 @media (prefers-reduced-motion:reduce){.unlock-fx{display:none}.pin-btn,.tab-item{transition:none}}
+
+/* fixes from live render */
+.counter-strip{height:auto!important;display:flex!important;flex-wrap:wrap;overflow:visible!important;gap:4px 0}
+.counter-strip .hero-total{flex:0 0 100%}
+.counter-strip .counter-item{flex:1 1 28%}.counter-item--total{display:none!important}
+.tab-item .ic,.tab-mark .ic{width:21px;height:21px;flex:none}
+.tab-mark .ic{width:24px;height:24px}
