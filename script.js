@@ -299,7 +299,7 @@ function setChartLoading(on) {
 
   function tryPIN(pin) {
     if (CONFIG.ADMIN_PINS.includes(pin)) {
-      resetEntry('✓ Access granted');
+      resetEntry('');
       setTimeout(unlock, 400);
     } else {
       resetEntry('Incorrect PIN. Try again.', true);

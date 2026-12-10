@@ -14,7 +14,7 @@
       var fx=document.createElement('div');fx.className='unlock-fx';
       fx.innerHTML='<svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="46"/><path d="M36 58l15 15 26-31"/></svg>';
       document.body.appendChild(fx);buzz([12,40,12]);
-      fx.addEventListener('click',function(){fx.remove()});setTimeout(function(){fx.remove()},1000)}
+      fx.addEventListener('click',function(){fx.remove()});setTimeout(function(){fx.remove()},1700)}
     wasShown=shown}).observe(ov,{attributes:true,attributeFilter:['class']});
   /* wrong PIN: shake + buzz */
   var sub=$('pinSubText');
@@ -34,6 +34,10 @@
     var comb=typeof STATE!=='undefined'&&STATE.dayType==='Combined';
     [vals[0].closest('.counter-item'),vals[1].closest('.counter-item'),$('bothItem')].forEach(function(n){n.style.display=comb?'none':''});
     vals[2].closest('.counter-item').style.display=comb?'':'none';
+    var t=document.querySelector('#logCard .card-title');
+    if(t){var c=document.getElementById('logCount');if(!c){c=document.createElement('span');c.id='logCount';c.className='log-count';t.appendChild(c)}
+      var f=document.querySelector('#logCard .filter-btn.active'),k=f?f.dataset.filter:'All',n=k==='All'?log.length:log.filter(function(l){return l.service===k}).length;
+      c.textContent=n?String(n):'';}
     busy=false}
   setInterval(refresh,1500);refresh();
   /* pull to refresh */
@@ -44,4 +48,14 @@
   document.addEventListener('touchend',function(){if(y0!==null&&pull>90){ptr.classList.add('show');buzz(10);
     Promise.resolve(typeof loadTodayLog==='function'&&loadTodayLog()).finally(function(){setTimeout(function(){ptr.classList.remove('show')},500)});
     var s=$('syncBtn');if(s)s.click()}y0=null});
+  /* next-service line in empty states (Lagos time; services 7:30 and 9:30, Combined 8:30) */
+  function nextService(){
+    var n=new Date(new Date().toLocaleString('en-US',{timeZone:'Africa/Lagos'})),comb=typeof STATE!=='undefined'&&STATE.dayType==='Combined';
+    var slots=comb?[[8,30,'Combined']]:[[7,30,'1st'],[9,30,'2nd']],dow=n.getDay(),m=n.getHours()*60+n.getMinutes();
+    if(dow===0)for(var i=0;i<slots.length;i++){var t=slots[i][0]*60+slots[i][1];if(m<t-15){var d=t-m;return slots[i][2]+' service in '+(d>=60?Math.floor(d/60)+'h ':'')+d%60+'m'}}
+    var days=dow===0?7:7-dow;return 'Next service: Sunday 7:30 AM, in '+days+(days===1?' day':' days')}
+  function paintNext(){document.querySelectorAll('#pageHome .empty-state').forEach(function(e){
+    var s=e.querySelector('.next-svc');if(!s){s=document.createElement('span');s.className='next-svc';e.appendChild(s)}
+    var t=nextService();if(s.textContent!==t)s.textContent=t})}
+  setInterval(paintNext,5000);paintNext();
 })();

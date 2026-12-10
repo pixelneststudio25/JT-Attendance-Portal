@@ -100,10 +100,10 @@ h1,h2,.card-title,.pin-title,.counter-num,.stat-num{font-family:Newsreader,Georg
 .crest{width:132px;margin-top:34px;opacity:.9}
 @keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
 .shake{animation:shake .38s}
-.unlock-fx{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:var(--bg-base);animation:fxOut .32s ease .62s forwards}
+.unlock-fx{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:var(--bg-base);animation:fxOut .38s ease 1.12s forwards}
 .unlock-fx svg{width:112px;height:112px;overflow:visible}
-.unlock-fx circle{fill:none;stroke:var(--orange);stroke-width:3;stroke-linecap:round;stroke-dasharray:289;stroke-dashoffset:289;transform:rotate(-90deg);transform-origin:50% 50%;animation:draw .5s cubic-bezier(.3,.7,.2,1) forwards}
-.unlock-fx path{fill:none;stroke:var(--orange);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:draw .28s ease .36s forwards}
+.unlock-fx circle{fill:none;stroke:var(--orange);stroke-width:3;stroke-linecap:round;stroke-dasharray:289;stroke-dashoffset:289;transform:rotate(-90deg);transform-origin:50% 50%;animation:draw .75s cubic-bezier(.3,.7,.2,1) forwards}
+.unlock-fx path{fill:none;stroke:var(--orange);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:draw .45s ease .6s forwards}
 @keyframes draw{to{stroke-dashoffset:0}}@keyframes fxOut{to{opacity:0;transform:scale(1.04);visibility:hidden}}
 /* dock: glass pill, labels only on the active tab, Mark inside the pill */
 .tab-bar{height:66px;padding:0 8px;gap:2px;border-radius:36px;background:color-mix(in srgb,var(--bg-surface) 80%,transparent);
@@ -133,7 +133,7 @@ body:not([data-page="pageHome"]) .counter-strip{display:none}
 #dayTypeBtn::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--orange);margin-right:7px}
 .ptr{position:fixed;top:8px;left:50%;transform:translate(-50%,-60px);padding:8px 16px;border-radius:999px;background:var(--bg-surface);border:1px solid var(--border);font-size:12px;z-index:70;transition:transform .2s}
 .ptr.show{transform:translate(-50%,0)}
-@media (min-width:900px){.page#pageHome{max-width:760px;margin:0 auto}}
+
 @media (prefers-reduced-motion:reduce){.unlock-fx{display:none}.pin-btn,.tab-item{transition:none}}
 
 /* fixes from live render */
@@ -142,3 +142,66 @@ body:not([data-page="pageHome"]) .counter-strip{display:none}
 .counter-strip .counter-item{flex:1 1 28%}.counter-item--total{display:none!important}
 .tab-item .ic,.tab-mark .ic{width:21px;height:21px;flex:none}
 .tab-mark .ic{width:24px;height:24px}
+
+/* ===== Part 2: Settings, empty states, tablet ===== */
+#pageSettings>.card{background:none;border:0;box-shadow:none;padding:0}
+.settings-title{display:none}
+.settings-group:has(#changePinBtn){display:none}
+.settings-group{background:var(--bg-surface);border:1px solid var(--border);border-radius:22px;padding:4px 16px 8px;margin:0 0 14px}
+.settings-group-title{font:600 11px 'DM Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted);padding:14px 0 6px;border:0}
+.settings-group .setting-row{padding:12px 0;border-top:1px solid var(--border)}
+.settings-group .setting-row:first-of-type{border-top:0}
+.setting-name{font-weight:600;font-size:15px}.setting-desc{font-size:12.5px;color:var(--text-muted)}
+.seg3{margin:4px 0 8px}
+.settings-footer{text-align:center;padding:18px 0 8px;color:var(--text-muted)}
+.settings-footer .crest{margin:0 auto 10px;width:128px}.settings-footer small{font-size:11px;letter-spacing:.1em}
+.empty-state i,.empty-state .fa-solid{display:none}
+.empty-state::before{content:"";display:block;width:64px;height:64px;margin:0 auto 10px;background:var(--text-muted);opacity:.3;
+  -webkit-mask:url(assets/jt-letters.svg) center/contain no-repeat;mask:url(assets/jt-letters.svg) center/contain no-repeat}
+.empty-state .next-svc{display:block;margin-top:6px;font-size:12.5px;color:var(--orange)}
+@media (min-width:900px){
+  .page{max-width:1100px;margin-left:auto;margin-right:auto}
+  #pageHome.active{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+  .counter-strip{max-width:1068px;margin-left:auto;margin-right:auto}
+  .app-header{padding-left:max(16px,calc((100vw - 1100px)/2))}
+}
+body:not([data-page="pageHome"]) .counter-strip{display:none!important}
+@media (min-width:900px){.app-shell{max-width:1120px!important}.app-header{padding-left:20px}}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.empty-state::before{position:static!important;inset:auto!important;transform:none!important;border-radius:0!important;filter:none!important;animation:none!important;flex:none}
+
+/* ===== Pass 4 ===== */
+.theme-btn .ic{width:19px;height:19px}.theme-btn .ic-moon{display:none}[data-theme="light"] .theme-btn .ic-sun{display:none}[data-theme="light"] .theme-btn .ic-moon{display:block}
+.theme-btn{display:grid;place-items:center}.theme-btn--lock{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;z-index:3}
+/* lock screen fits any height */
+.pin-overlay{overflow-x:hidden;overflow-y:auto;align-items:flex-start}.pin-box{margin:auto}
+.jt-mark{width:clamp(52px,9vh,84px);height:clamp(52px,9vh,84px);margin-bottom:clamp(8px,2vh,22px)}
+.pin-title{font-size:clamp(26px,4.4vh,34px)}.pin-sub{margin-bottom:clamp(10px,2.4vh,26px)}.pin-dots{margin-bottom:clamp(14px,3.4vh,34px)}
+.pin-grid{grid-template-columns:repeat(3,clamp(54px,9.2vh,74px));gap:clamp(8px,1.8vh,16px) clamp(14px,3vw,22px)}
+.pin-btn{width:clamp(54px,9.2vh,74px);height:clamp(54px,9.2vh,74px);font-size:clamp(22px,3.4vh,28px)}
+.crest{width:clamp(96px,16vh,132px);margin-top:clamp(10px,2.6vh,34px)}
+/* dock: labels back, small and fixed */
+.tab-bar{height:66px;padding:0 6px}
+.tab-item{flex:1 1 0;min-width:0;height:54px;padding:0 4px;border-radius:18px;flex-direction:column;gap:3px}
+.tab-item span,.tab-item.active span{display:block;font:600 10px 'DM Sans',sans-serif;letter-spacing:.02em}
+.tab-item.active{background:none;color:var(--orange)}
+.tab-mark{flex:none;width:58px;height:58px;margin:-22px 6px 0;gap:2px}
+.tab-mark span{display:block;font:700 9.5px 'DM Sans',sans-serif;letter-spacing:.04em}.tab-mark .ic{width:20px;height:20px}
+/* compact counter strip */
+.counter-strip{display:flex!important;flex-wrap:nowrap!important;align-items:center;margin:8px 16px 4px!important;padding:10px 6px 10px 16px!important;border-radius:20px!important}
+.counter-strip .hero-total{flex:none!important;text-align:left;margin:0;padding-right:16px;border-right:1px solid var(--border)}
+.hero-num{font-size:44px;line-height:1}.hero-cap{font-size:10px;letter-spacing:.1em;display:block;margin-top:2px}
+.counter-strip .counter-item{flex:1 1 0!important;padding:0 4px}.counter-strip .counter-val{font-size:21px}.counter-strip .counter-label{font-size:10.5px}
+/* Today's Attendance card */
+#logCard .card-header{flex-direction:column;align-items:stretch;gap:12px}
+#logCard .card-title{white-space:nowrap}
+.log-filters{display:flex;background:var(--bg-base);border:1px solid var(--border);border-radius:999px;padding:3px;gap:2px}
+.log-filters .filter-btn{flex:1;border:0;background:none;border-radius:999px;padding:8px 0;font:600 12px 'DM Sans',sans-serif;color:var(--text-muted)}
+.log-filters .filter-btn.active{background:var(--text-primary);color:var(--text-inverse)}
+/* all pages: calmer cards */
+.card{box-shadow:none!important}
+.card-title i{color:var(--text-muted);font-size:.8em;margin-right:4px}
+.member-toolbar{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}.member-toolbar .search-wrap{grid-column:1/-1}
+.filter-select,.sort-select{border-color:var(--border)!important}
+#pageMembers .card-title{display:none}#pageMembers .card-header{justify-content:flex-end}
+.log-count{margin-left:8px;padding:2px 9px;border-radius:999px;background:var(--orange-dim);color:var(--orange);font:700 12px 'DM Sans',sans-serif;vertical-align:2px}.log-count:empty{display:none}
