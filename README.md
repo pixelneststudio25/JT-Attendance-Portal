@@ -11,6 +11,7 @@ theme.js            theme switching, greeting
 shell.js           floating dock, More sheet, Mark button
 sheets.js          custom dropdowns, sheet-style modals
 polish.js          unlock animation, haptics, counters, pull to refresh
+sw.js              service worker: offline app shell and caching
 site.webmanifest    installed-app name and icons
 jt.png, jt-app.jpeg legacy images (link previews)
 favicon/            browser icons

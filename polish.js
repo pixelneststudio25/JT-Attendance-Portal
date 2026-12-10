@@ -58,4 +58,16 @@
     var s=e.querySelector('.next-svc');if(!s){s=document.createElement('span');s.className='next-svc';e.appendChild(s)}
     var t=nextService();if(s.textContent!==t)s.textContent=t})}
   setInterval(paintNext,5000);paintNext();
+
+  /* offline: register service worker, show a clear status banner */
+  if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+  var bn=document.createElement('div');bn.id='syncBanner';bn.className='sync-banner';bn.hidden=true;
+  bn.innerHTML='<span id="syncBannerText"></span><button type="button" id="syncBannerBtn">Sync now</button>';document.body.appendChild(bn);
+  $('syncBannerBtn').addEventListener('click',function(){var m=$('manualSyncBtn');if(m)m.click()});
+  function paintBanner(){
+    var n=(typeof STATE!=='undefined'&&STATE.offlineQueue)?STATE.offlineQueue.length:0,off=!navigator.onLine;
+    var t=n?(n+(n===1?' record is':' records are')+' saved on this phone, waiting to sync'+(off?' (offline)':'')):(off?'Offline: new marks are saved on this phone and sync later':'');
+    bn.hidden=!t;$('syncBannerText').textContent=t;$('syncBannerBtn').hidden=!n||off;bn.classList.toggle('warn',n>0)}
+  setInterval(paintBanner,1200);window.addEventListener('online',paintBanner);window.addEventListener('offline',paintBanner);paintBanner();
+  window.addEventListener('beforeunload',function(e){if(typeof STATE!=='undefined'&&STATE.offlineQueue&&STATE.offlineQueue.length){e.preventDefault();e.returnValue=''}});
 })();

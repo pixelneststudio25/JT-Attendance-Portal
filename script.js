@@ -1,6 +1,6 @@
 /* ================================================================
    JT ATTENDANCE PORTAL — script.js
-   Jesus Tribe Abuja — v2.5
+   Jesus Tribe Abuja — v3.0
 
    v2.5 CHANGES:
    - FIX: apiFetch/apiSubmit now throw a typed ApiError distinguishing
@@ -638,7 +638,7 @@ function runSearch(query) {
   ).slice(0, 12);
 
   if (!matches.length) {
-    results.innerHTML = `<div class="empty-state"><i class="fa-solid fa-user-slash"></i><p>No member found for "${escHtml(query)}"</p></div>`;
+    results.innerHTML = `<div class="empty-state"><i class="fa-solid fa-user-slash"></i><p>No member found for "${escHtml(query)}"</p><button class="btn-primary btn-sm" id="addFromSearchBtn" data-q="${escHtml(query)}" type="button">Add "${escHtml(query)}" as a new member</button></div>`;
     return;
   }
 
@@ -667,7 +667,7 @@ function buildResultCard(m) {
         </div>
       </div>
       <div class="result-action">
-        <button class="mark-btn ${alreadyMarked ? 'already-marked' : ''}" data-id="${m.id}">
+        <button class="mark-btn ${alreadyMarked ? 'already-marked' : ''}" data-id="${escHtml(String(m.id))}">
           ${alreadyMarked ? '<i class="fa-solid fa-check"></i> Marked' : '<i class="fa-solid fa-plus"></i> Present'}
         </button>
       </div>
@@ -999,7 +999,7 @@ function buildMemberCard(m) {
   const joined   = m.dateJoined ? formatDisplayDate(m.dateJoined) : '';
 
   return `
-    <div class="member-card" data-id="${m.id}">
+    <div class="member-card" data-id="${escHtml(String(m.id))}">
       <div class="member-avatar ${gClass}">${initials}</div>
       <div class="member-card-name">${escHtml(m.name)}</div>
       <div class="member-card-sub">${joined}</div>
@@ -1072,6 +1072,12 @@ async function saveMember() {
     dateJoined:  $('mDateJoined').value,
   };
 
+  if (!id) {
+    const digits = v => String(v || '').replace(/\D/g, '');
+    const twin = STATE.members.find(m => m.name.trim().toLowerCase() === name.toLowerCase() ||
+      (digits(memberData.phone).length > 6 && digits(m.phone) === digits(memberData.phone)));
+    if (twin && !(await confirmWithPin(`${twin.name} already exists${twin.phone ? ' (' + twin.phone + ')' : ''}. Add this as a new member anyway?`, { noPin: true }))) return;
+  }
   const btn = $('saveMemberBtn');
   setButtonLoading(btn, true, 'Saving…');
   try {
@@ -1230,6 +1236,7 @@ async function submitOffering() {
   const date    = formatDate(new Date());
   const btn     = $('submitOfferingBtn');
 
+  if (!(await confirmWithPin(`Record ₦${amount.toLocaleString()} for ${service} service?`, { noPin: true }))) return;
   setButtonLoading(btn, true, 'Recording…');
   try {
     await apiSubmit({ action: 'recordOffering', service, amount, date });
@@ -1514,7 +1521,7 @@ function renderReport(r) {
     t1 += row.first||0; t2 += row.second||0; tC += row.combined||0;
     tT += row.total||0; tO += row.offering||0;
     return `<tr>
-      <td>${row.date}</td>
+      <td>${escHtml(row.date)}</td>
       <td>${row.first||0}</td>
       <td>${row.second||0}</td>
       <td>${row.combined||0}</td>
@@ -1870,9 +1877,9 @@ function debounce(fn, ms) {
 /* ── Stage 1: remove any record, with PIN (2-minute unlock) ── */
 STATE.editUntil = 0;
 
-function confirmWithPin(message) {
+function confirmWithPin(message, opts) {
   return new Promise(resolve => {
-    const needPin = Date.now() > STATE.editUntil;
+    const needPin = !(opts && opts.noPin) && Date.now() > STATE.editUntil;
     const box = document.createElement('div');
     box.className = 'pin-confirm';
     box.setAttribute('role', 'dialog');
@@ -1888,7 +1895,7 @@ function confirmWithPin(message) {
       if (needPin && !CONFIG.ADMIN_PINS.includes(input.value)) {
         box.querySelector('.pin-confirm-err').hidden = false; input.value = ''; input.focus(); return;
       }
-      STATE.editUntil = Date.now() + 2 * 60 * 1000;
+      if (needPin) STATE.editUntil = Date.now() + 2 * 60 * 1000;
       close(true);
     };
     const onKey = e => { if (e.key === 'Escape') close(false); if (e.key === 'Enter') submit(); };
@@ -2044,3 +2051,13 @@ document.addEventListener('click', async e => {
   const orig = loadTodayLog;
   loadTodayLog = async function () { const r = await orig.apply(this, arguments); loadDayType(); return r; };
 })();
+
+
+/* ── Add a new member straight from an empty search ── */
+document.addEventListener('click', e => {
+  const b = e.target.closest('#addFromSearchBtn');
+  if (!b) return;
+  $('addMemberBtn').click();
+  const q = b.dataset.q;
+  if (/^[\d\s+()-]{6,}$/.test(q)) $('mPhone').value = q; else $('mName').value = q;
+});
