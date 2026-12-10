@@ -36,6 +36,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="lock.css">
+  <link rel="stylesheet" href="screens.css">
   
   <!-- Favicons -->
   <link rel="icon" type="image/x-icon" href="favicon/favicon.ico">
@@ -434,28 +435,33 @@
          PAGE 6: SETTINGS
     ══════════════════════════════════════ -->
     <section class="page" id="pageHistory">
-      <div class="card">
-        <div class="card-header"><h2 class="card-title"><i class="li li-clock-rotate-left"></i> History</h2></div>
-        <div class="form-group">
-          <label class="form-label" for="historyDate">Date</label>
-          <input type="date" id="historyDate" class="form-input">
+      <div class="card hist-card">
+        <div class="hist-head">
+          <h2 class="card-title"><i class="li li-clock-rotate-left"></i> History</h2>
+          <button type="button" class="hist-cal-btn" id="histCalBtn" aria-label="Pick a date"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg><span id="histCalLabel">Pick a date</span></button>
         </div>
-        <div id="historySummary" class="log-sub"></div>
-        <h3 class="section-subtitle">Attendance</h3>
-        <div id="historyAttendance" class="offering-list"></div>
-        <div class="form-group">
-          <label class="form-label" for="historyMember">Add a missed record</label>
-          <input type="text" id="historyMember" class="form-input" list="historyMemberList" placeholder="Member name" autocomplete="off">
-          <datalist id="historyMemberList"></datalist>
-          <select id="historyService" class="form-input"><option value="First">1st Service</option><option value="Second">2nd Service</option><option value="Combined">Combined</option></select>
-          <button class="btn-primary" id="historyAddBtn">Add record</button>
+        <div class="hist-strip" id="histStrip" role="listbox" aria-label="Recent Sundays"></div>
+        <input type="date" id="historyDate" class="hist-native" tabindex="-1" aria-hidden="true">
+        <div id="historySummary"></div>
+        <div class="hist-tabs" id="histTabs" role="tablist">
+          <button type="button" class="hist-tab on" data-tab="att" role="tab" aria-selected="true">Attendance <i class="n" id="hc-att">–</i></button>
+          <button type="button" class="hist-tab" data-tab="off" role="tab" aria-selected="false">Offerings <i class="n" id="hc-off">–</i></button>
+          <button type="button" class="hist-tab" data-tab="rem" role="tab" aria-selected="false">Removed <i class="n" id="hc-rem">–</i></button>
+          <button type="button" class="hist-tab" data-tab="del" role="tab" aria-selected="false">Deleted <i class="n" id="hc-del">–</i></button>
         </div>
-        <h3 class="section-subtitle">Offerings</h3>
-        <div id="historyOfferings" class="offering-list"></div>
-        <h3 class="section-subtitle">Removed records (this date)</h3>
-        <div id="historyRemoved" class="offering-list"></div>
-        <h3 class="section-subtitle">Deleted members</h3>
-        <div id="historyDeletedMembers" class="offering-list"></div>
+        <div class="hist-panel on" data-panel="att">
+          <button type="button" class="hist-add" id="histAddBtn"><i class="li li-plus"></i> Add a missed record</button>
+          <div id="historyAttendance" class="hist-list"></div>
+        </div>
+        <div class="hist-panel" data-panel="off"><div id="historyOfferings" class="hist-list"></div></div>
+        <div class="hist-panel" data-panel="rem">
+          <p class="hist-note">Attendance removed on this date. Restore brings it back.</p>
+          <div id="historyRemoved" class="hist-list"></div>
+        </div>
+        <div class="hist-panel" data-panel="del">
+          <p class="hist-note">Members removed from the directory.</p>
+          <div id="historyDeletedMembers" class="hist-list"></div>
+        </div>
       </div>
     </section>
 
@@ -733,6 +739,40 @@
   </div>
 </div>
 
+<!-- History: calendar + add-record sheets -->
+<div class="modal-overlay hidden" id="calModal">
+  <div class="modal modal--narrow">
+    <div class="modal-header"><h3 class="modal-title">Pick a date</h3>
+      <div class="modal-actions"><button type="button" class="modal-close" id="calClose" aria-label="Close"><i class="li li-xmark"></i></button></div></div>
+    <div class="modal-body">
+      <div class="cal-nav">
+        <button type="button" class="cal-arrow" id="calPrev" aria-label="Previous month"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <strong id="calTitle"></strong>
+        <button type="button" class="cal-arrow" id="calNext" aria-label="Next month"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="cal-dow"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn-secondary" id="calSun">Last Sunday</button><button type="button" class="btn-primary" id="calToday">Today</button></div>
+  </div>
+</div>
+<div class="modal-overlay hidden" id="addRecModal">
+  <div class="modal modal--narrow">
+    <div class="modal-header"><h3 class="modal-title">Add a missed record</h3>
+      <div class="modal-actions"><button type="button" class="modal-close" id="addRecClose" aria-label="Close"><i class="li li-xmark"></i></button></div></div>
+    <div class="modal-body">
+      <p class="hist-note" id="addRecDate"></p>
+      <label class="form-label" for="historyMember">Member</label>
+      <input type="text" id="historyMember" class="form-input" placeholder="Start typing a name" autocomplete="off">
+      <div class="hist-suggest" id="histSuggest"></div>
+      <label class="form-label" style="margin-top:14px">Service</label>
+      <div class="hist-seg" id="histSeg"><button type="button" class="on" data-val="First">1st</button><button type="button" data-val="Second">2nd</button><button type="button" data-val="Combined">Combined</button></div>
+      <select id="historyService" class="hist-native" tabindex="-1" aria-hidden="true"><option value="First">1st Service</option><option value="Second">2nd Service</option><option value="Combined">Combined</option></select>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn-secondary" id="addRecCancel">Cancel</button><button type="button" class="btn-primary" id="historyAddBtn">Add record</button></div>
+  </div>
+</div>
+
 <!-- Toast Container -->
 <div class="toast-container" id="toastContainer"></div>
 
@@ -749,6 +789,7 @@
 <script src="js/pages.js"></script>
 <script src="js/net.js"></script>
 <script src="js/features.js"></script>
+<script src="js/history.js"></script>
 <script src="shell.js"></script>
 <script src="sheets.js"></script>
 <script src="polish.js"></script>

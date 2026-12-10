@@ -186,6 +186,12 @@ function setupHomeEvents() {
     STATE.searchDebounceTimer = setTimeout(() => runSearch(input.value.trim()), CONFIG.DEBOUNCE_MS);
   });
 
+  // scroll-fade hint: show only while more results sit below the fold
+  const sr = $('searchResults');
+  const paintFade = () => sr.classList.toggle('more', sr.scrollHeight - sr.scrollTop - sr.clientHeight > 6);
+  sr.addEventListener('scroll', paintFade, { passive: true });
+  new MutationObserver(paintFade).observe(sr, { childList: true });
+
   clear.addEventListener('click', () => {
     input.value = '';
     clear.classList.add('hidden');
@@ -240,14 +246,25 @@ function runSearch(query) {
     return;
   }
 
-  results.innerHTML = matches.map(m => buildResultCard(m)).join('');
+  const total = scored.length;
+  results.innerHTML = `<div class="results-head">${total} match${total === 1 ? '' : 'es'}${total > matches.length ? ' · showing top ' + matches.length : ''}</div>` +
+    matches.map(m => buildResultCard(m, query)).join('');
+  results.scrollTop = 0;
 
   results.querySelectorAll('.mark-btn:not(.already-marked)').forEach(btn => {
     btn.addEventListener('click', () => markAttendance(btn.dataset.id));
   });
 }
 
-function buildResultCard(m) {
+function highlightName(name, q) {
+  const toks = String(q || '').split(/\s+/).filter(Boolean).map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  if (!toks.length || /^[\d\s+()-]+$/.test(q)) return escHtml(name);
+  return String(name).split(new RegExp('(' + toks.join('|') + ')', 'ig'))
+    .map((part, i) => i % 2 ? '<mark>' + escHtml(part) + '</mark>' : escHtml(part)).join('');
+}
+
+function buildResultCard(m, q) {
+  q = typeof q === 'string' ? q : '';
   const initials = getInitials(m.name);
   const genderClass = m.gender?.toLowerCase() === 'male' ? 'male' : '';
   const alreadyMarked = STATE.todayLog.some(l => l.id == m.id && l.service === STATE.selectedService);
@@ -258,7 +275,7 @@ function buildResultCard(m) {
     <div class="result-card result-card--${genderAccent}">
       <div class="result-avatar ${genderClass}">${initials}</div>
       <div class="result-info">
-        <div class="result-name">${escHtml(m.name)}</div>
+        <div class="result-name">${q ? highlightName(m.name, q) : escHtml(m.name)}</div>
         <div class="result-meta">
           <span class="result-meta-tag"><i class="li li-${m.gender?.toLowerCase() === 'male' ? 'mars' : 'venus'}"></i> ${escHtml(m.gender || '—')}</span>
           <span class="result-phone-masked">${maskedPhone}</span>

@@ -63,51 +63,17 @@ async function hPost(payload, write) {
   if (data.success === false) throw Object.assign(new Error(data.message || 'Rejected'), { type: 'app' });
   return data.data;
 }
-function historyDate() {
-  const el = $('historyDate');
-  if (!el.value) el.value = formatDate(new Date());
-  el.max = formatDate(new Date());
-  return el.value;
-}
-async function loadHistory() {
-  const date = historyDate();
-  $('historyMemberList').innerHTML = STATE.members.map(m => `<option value="${escHtml(m.name)}">`).join('');
-  $('historySummary').textContent = 'Loading…';
-  try {
-    const [att, off] = await Promise.all([hPost({ action: 'listAttendance', date }), hPost({ action: 'listOfferings', date })]);
-    if (date !== $('historyDate').value) return;
-    const by = s => att.filter(a => a.service === s);
-    const first = new Set(by('First').map(a => a.memberId));
-    const both = by('Second').filter(a => first.has(a.memberId)).length;
-    hPost({ action: 'listRemoved', date }).then(list => {
-      $('historyRemoved').innerHTML = list.length ? list.map(r => `<div class="offering-record"><div class="offering-record-svc">${escHtml(r.name)} · ${escHtml(r.service)}</div><button class="log-remove hist-restore" data-audit="${escHtml(r.auditId)}">Restore</button></div>`).join('') : '<div class="empty-state"><p>Nothing removed</p></div>';
-    }).catch(() => {});
-    hPost({ action: 'listDeletedMembers' }).then(list => {
-      $('historyDeletedMembers').innerHTML = list.length ? list.map(m => `<div class="offering-record"><div class="offering-record-svc">${escHtml(m.name)}</div><button class="log-remove hist-restore-member" data-id="${escHtml(m.id)}" data-name="${escHtml(m.name)}">Restore</button></div>`).join('') : '<div class="empty-state"><p>No deleted members</p></div>';
-    }).catch(() => {});
-    $('historySummary').textContent = `First ${by('First').length} · Second ${by('Second').length} · Combined ${by('Combined').length} · Both services ${both} · ${new Set(att.map(a => a.memberId)).size} people`;
-    $('historyAttendance').innerHTML = att.length ? att.map(a => `
-      <div class="offering-record"><div class="offering-record-svc">${escHtml(a.name)} · ${escHtml(a.service)} ${a.time}</div>
-      <button class="log-remove hist-remove" data-id="${escHtml(a.memberId)}" data-service="${escHtml(a.service)}" data-name="${escHtml(a.name)}">Remove</button></div>`).join('')
-      : '<div class="empty-state"><p>No attendance recorded</p></div>';
-    $('historyOfferings').innerHTML = off.length ? off.map(o => `
-      <div class="offering-record"><div class="offering-record-svc">${escHtml(o.service)} · ₦${Number(o.amount).toLocaleString()}</div>
-      <span><button class="log-remove hist-off-edit" data-id="${escHtml(o.id)}" data-amount="${o.amount}">Edit</button>
-      <button class="log-remove hist-off-void" data-id="${escHtml(o.id)}">Void</button></span></div>`).join('')
-      : '<div class="empty-state"><p>No offerings recorded</p></div>';
-  } catch (e) {
-    $('historySummary').textContent = 'Could not load. Check your connection.';
-  }
-}
 async function historyAct(msg, fn, okMsg) {
-  if (!(await confirmWithPin(msg))) return;
-  try { await fn(); showToast(okMsg, 'info'); } catch (e) { showToast(e.type === 'app' ? e.message : 'No connection. Nothing was changed.', 'error'); }
+  if (!(await confirmWithPin(msg))) return false;
+  let ok = false;
+  try { await fn(); showToast(okMsg, 'info'); ok = true; } catch (e) { showToast(e.type === 'app' ? e.message : 'No connection. Nothing was changed.', 'error'); }
   loadHistory(); loadTodayLogSoon();
+  return ok;
 }
 function loadTodayLogSoon() { if (typeof loadTodayLog === 'function') loadTodayLog(); }
 
 document.addEventListener('change', e => { if (e.target.id === 'historyDate') loadHistory(); });
-document.addEventListener('click', e => {
+document.addEventListener('click', async e => {
   const t = e.target, date = $('historyDate') && $('historyDate').value;
   if (t.closest('.hist-remove')) {
     const b = t.closest('.hist-remove');
@@ -127,13 +93,15 @@ document.addEventListener('click', e => {
   } else if (t.closest('.hist-restore-member')) {
     const b = t.closest('.hist-restore-member');
     historyAct(`Restore ${b.dataset.name}?`, () => hPost({ action: 'restoreMember', id: b.dataset.id }, true), 'Member restored. Reload the app to see them in the list.');
-  } else if (t.id === 'historyAddBtn') {
-    const matches = STATE.members.filter(m => m.name.toLowerCase() === $('historyMember').value.trim().toLowerCase());
-    if (matches.length !== 1) return showToast(matches.length ? 'Several members share this name' : 'Pick a member from the list', 'error');
+  } else if (t.closest('#historyAddBtn')) {
+    const typed = $('historyMember').value.trim().toLowerCase();
+    const picked = window.HIST_PICK && window.HIST_PICK.name.toLowerCase() === typed ? window.HIST_PICK : null;
+    const matches = picked ? [picked] : STATE.members.filter(m => m.name.toLowerCase() === typed);
+    if (matches.length !== 1) return showToast(matches.length ? 'Several members share this name. Tap the right one in the list.' : 'Pick a member from the list', 'error');
     const m = matches[0], service = $('historyService').value;
-    historyAct(`Add ${m.name} to ${service} on ${date}?`,
+    const ok = await historyAct(`Add ${m.name} to ${service} on ${date}?`,
       () => hPost({ action: 'addAttendanceOn', memberId: m.id, memberName: m.name, service, date }, true), 'Record added');
-    $('historyMember').value = '';
+    if (ok) { $('historyMember').value = ''; window.HIST_PICK = null; if (window.closeAddRec) closeAddRec(); }
   }
 });
 
