@@ -2,7 +2,7 @@
    JT ATTENDANCE PORTAL — style.css
    Jesus Tribe Abuja — v3.0
    Theme: Refined Dark — soft charcoal bg, ember orange accents,
-          Montserrat body + Playfair Display headings
+          Inter body + Newsreader headings
 
    Changes from v2.1:
    1. Member modal: visual hierarchy — hero name field, section
@@ -79,7 +79,7 @@ html {
 }
 
 body {
-  font-family: 'Montserrat', sans-serif;
+  font-family: 'Inter', system-ui, sans-serif;
   background-color: var(--bg-base);
   color: var(--text-primary);
   min-height: 100vh;
@@ -132,7 +132,7 @@ a { color: inherit; text-decoration: none; }
 .pin-logo img { width:100%; height:100%; object-fit:cover; }
 
 .pin-title {
-  font-family: 'Playfair Display', serif;
+  font-family: Newsreader, Georgia, serif;
   font-size: 1.6rem;
   font-weight: 700;
   color: var(--text-primary);
@@ -1090,7 +1090,7 @@ select.form-input {
 }
 
 .section-heading-playfair {
-  font-family: 'Playfair Display', serif;
+  font-family: Newsreader, Georgia, serif;
   font-size: 1.4rem;
   font-weight: 700;
   color: var(--text-primary);
@@ -1727,7 +1727,7 @@ select.form-input {
 }
 
 .boot-brand {
-  font-family: 'Playfair Display', serif;
+  font-family: Newsreader, Georgia, serif;
   font-size: 1.45rem;
   font-weight: 700;
   letter-spacing: -0.02em;

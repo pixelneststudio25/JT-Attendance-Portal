@@ -9,7 +9,7 @@
   --bg-base:#F2EEE6;--bg-surface:#FAF8F3;--bg-elevated:#F6F2EA;--bg-hover:#ECE6DA;--bg-input:#FAF8F3;
   --text-primary:#1C1B19;--text-secondary:#6a655b;--text-muted:#8f897d;--text-inverse:#FAF8F3;
   --border:rgba(28,27,25,.11);--border-hover:rgba(28,27,25,.2);--bleed:.06;color-scheme:light}
-body{font-family:'Inter',system-ui,sans-serif;background:var(--bg-base);color:var(--text-primary)}
+body{font-family:'Inter',system-ui,sans-serif;font-feature-settings:'cv11','ss01';-webkit-font-smoothing:antialiased;background:var(--bg-base);color:var(--text-primary)}
 h1,h2,.card-title,.pin-title,.counter-num,.stat-num{font-family:Newsreader,Georgia,serif;font-weight:500;letter-spacing:-.01em}
 /* logo mark + bleed */
 .jt-mark{width:72px;height:72px;margin:0 auto;background:var(--text-primary);-webkit-mask:url(assets/jt-logo.svg) center/contain no-repeat;mask:url(assets/jt-logo.svg) center/contain no-repeat}
