@@ -55,11 +55,24 @@
       if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}
   },true);
   /* ---- drag a modal's top area down to dismiss ---- */
-  var y0=null,dy=0,mod=null;
-  document.addEventListener('touchstart',function(e){var h=e.target.closest('.modal-header');if(!h)return;mod=h.closest('.modal');y0=e.touches[0].clientY;dy=0;mod.classList.add('dragging')},{passive:true});
-  document.addEventListener('touchmove',function(e){if(y0===null)return;dy=Math.max(0,e.touches[0].clientY-y0);mod.style.transform='translateY('+dy+'px)'},{passive:true});
-  document.addEventListener('touchend',function(){if(y0===null)return;mod.classList.remove('dragging');
-    if(dy>90){var c=mod.querySelector('.modal-close');if(c)c.click()}mod.style.transform='';y0=null});
+  var y0=null,dy=0,mod=null,drag=false;
+  document.addEventListener('touchstart',function(e){
+    var h=e.target.closest('.modal-header');
+    /* taps on Edit / Delete / Close must stay plain taps, never start a drag */
+    if(!h||e.target.closest('button,a,input,select,textarea')){y0=null;return}
+    mod=h.closest('.modal');y0=e.touches[0].clientY;dy=0;drag=false},{passive:true});
+  document.addEventListener('touchmove',function(e){
+    if(y0===null)return;
+    dy=Math.max(0,e.touches[0].clientY-y0);
+    if(!drag){if(dy<8)return;drag=true;mod.classList.add('dragging')}
+    mod.style.transform='translateY('+dy+'px)'},{passive:true});
+  function endDrag(allowClose){
+    if(y0===null)return;
+    if(drag){mod.classList.remove('dragging');mod.style.transform='';
+      if(allowClose&&dy>90){var c=mod.querySelector('.modal-close');if(c)c.click()}}
+    y0=null;drag=false;dy=0}
+  document.addEventListener('touchend',function(){endDrag(true)});
+  document.addEventListener('touchcancel',function(){endDrag(false)});
   function init(){document.querySelectorAll('select.form-input,select.sort-select,select.filter-select').forEach(enhance)}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();

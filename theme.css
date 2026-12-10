@@ -57,7 +57,7 @@ h1,h2,.card-title,.pin-title,.counter-num,.stat-num{font-family:Newsreader,Georg
 @keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .modal{background:var(--bg-surface);border-radius:28px 28px 0 0;animation:sheetUp .28s cubic-bezier(.2,.8,.2,1)}
 .modal::before{content:"";flex:none;width:40px;height:4px;border-radius:2px;background:var(--border-hover);margin:10px auto 0}
-.modal.dragging{transition:none;animation:none}
+.modal.dragging{transition:none}
 @media (min-width:600px){.modal{border-radius:24px}.modal::before{display:none}}
 .modal-overlay{background:rgba(0,0,0,.55)}
 .dd-native{display:none!important}

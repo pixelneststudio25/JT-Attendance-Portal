@@ -1,0 +1,114 @@
+/* ═══════════════════════════════════════════════════════════
+   LOCK SCREEN, premium pass. Loads after theme.css.
+   Rule of thumb: entrance animations use fill-mode "backwards"
+   so they never freeze transforms (tap feedback keeps working).
+═══════════════════════════════════════════════════════════ */
+.pin-overlay{
+  background:
+    radial-gradient(110% 55% at 50% -8%,color-mix(in srgb,var(--orange) 22%,transparent) 0%,transparent 62%),
+    radial-gradient(70% 40% at 50% 108%,color-mix(in srgb,var(--orange) 9%,transparent) 0%,transparent 70%),
+    var(--bg-base);
+}
+.pin-overlay::before{opacity:calc(var(--bleed)*1.6)}
+
+/* theme button: glass circle */
+.pin-overlay .theme-btn--lock{
+  width:44px;height:44px;border-radius:50%;color:var(--text-secondary);
+  background:color-mix(in srgb,var(--text-primary) 6%,transparent);
+  border:1px solid var(--border);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  transition:color .2s,border-color .2s,transform .15s;
+}
+.pin-overlay .theme-btn--lock:active{transform:scale(.92)}
+@media (hover:hover){.pin-overlay .theme-btn--lock:hover{color:var(--orange);border-color:var(--border-active)}}
+
+/* brand block */
+.pin-overlay .jt-mark{
+  width:clamp(56px,9.5vh,80px);height:clamp(56px,9.5vh,80px);
+  margin-bottom:clamp(12px,2.4vh,20px);
+  background:linear-gradient(160deg,var(--text-primary) 35%,color-mix(in srgb,var(--text-primary) 55%,var(--orange)));
+  filter:drop-shadow(0 8px 26px var(--orange-glow));
+  animation:lkRise .7s cubic-bezier(.2,.8,.2,1) backwards;
+}
+.pin-eyebrow{
+  font:600 10.5px/1 'DM Sans',sans-serif;letter-spacing:.34em;text-transform:uppercase;
+  color:var(--orange);margin:0 0 clamp(8px,1.6vh,12px);padding-left:.34em;
+  animation:lkRise .7s .06s cubic-bezier(.2,.8,.2,1) backwards;
+}
+.pin-overlay .pin-title{
+  font-size:clamp(32px,5.4vh,42px);line-height:1.05;margin-bottom:10px;text-align:center;
+  animation:lkRise .7s .1s cubic-bezier(.2,.8,.2,1) backwards;
+}
+.pin-overlay .pin-sub{
+  font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;text-align:center;
+  margin-bottom:clamp(18px,3.4vh,32px);
+  animation:lkRise .7s .14s cubic-bezier(.2,.8,.2,1) backwards;
+}
+.pin-overlay .pin-sub:not(.error){color:var(--text-secondary)}
+
+/* dots: a quiet glass track, glowing fill */
+.pin-overlay .pin-dots{
+  gap:22px;padding:13px 24px;border-radius:999px;margin-bottom:clamp(22px,4.6vh,42px);
+  background:color-mix(in srgb,var(--text-primary) 4%,transparent);
+  border:1px solid var(--border);
+  animation:lkRise .7s .18s cubic-bezier(.2,.8,.2,1) backwards;
+}
+.pin-overlay .pin-dot{
+  width:12px;height:12px;border:1.5px solid var(--text-muted);border-radius:50%;
+  transition:transform .18s cubic-bezier(.3,1.6,.5,1),background .15s,border-color .15s,box-shadow .2s;
+}
+.pin-overlay .pin-dot.filled{
+  background:var(--orange);border-color:var(--orange);transform:scale(1.2);
+  box-shadow:0 0 14px var(--orange-glow);
+}
+.pin-overlay .pin-dots.shake .pin-dot{border-color:var(--red,#e5484d)}
+.pin-overlay .pin-dots.shake .pin-dot.filled{background:var(--red,#e5484d);box-shadow:0 0 14px color-mix(in srgb,var(--red,#e5484d) 45%,transparent)}
+
+/* keypad */
+.pin-overlay .pin-grid{gap:clamp(10px,2vh,18px) clamp(16px,3.4vw,26px)}
+.pin-overlay .pin-btn{
+  background:linear-gradient(180deg,color-mix(in srgb,var(--text-primary) 11%,transparent),color-mix(in srgb,var(--text-primary) 4%,transparent));
+  border:1px solid var(--border);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--text-primary) 12%,transparent),0 8px 18px rgba(0,0,0,.2);
+  font:300 clamp(24px,3.7vh,31px) 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;
+  transition:transform .12s,background .18s,border-color .18s,box-shadow .18s,color .12s;
+  animation:lkKey .5s cubic-bezier(.2,.8,.2,1) backwards;
+}
+[data-theme="light"] .pin-overlay .pin-btn{
+  background:linear-gradient(180deg,#fff,#F3EEE4);
+  box-shadow:inset 0 1px 0 #fff,0 8px 18px rgba(80,55,25,.10);
+}
+@media (hover:hover){.pin-overlay .pin-btn:hover{border-color:var(--border-active)}}
+.pin-overlay .pin-btn:active{
+  transform:scale(.93);background:var(--orange);border-color:var(--orange);color:#fff;
+  box-shadow:0 0 0 7px var(--orange-dim),0 10px 24px var(--orange-glow);
+}
+.pin-overlay .pin-btn--empty{visibility:hidden;animation:none}
+.pin-overlay .pin-btn--del{background:none;border-color:transparent;box-shadow:none;color:var(--text-secondary);font-size:clamp(19px,3vh,23px)}
+.pin-overlay .pin-btn--del:active{background:var(--orange-dim);color:var(--orange);border-color:transparent;box-shadow:none}
+.pin-overlay .pin-grid .pin-btn:nth-child(1){animation-delay:.2s}
+.pin-overlay .pin-grid .pin-btn:nth-child(2){animation-delay:.24s}
+.pin-overlay .pin-grid .pin-btn:nth-child(3){animation-delay:.28s}
+.pin-overlay .pin-grid .pin-btn:nth-child(4){animation-delay:.32s}
+.pin-overlay .pin-grid .pin-btn:nth-child(5){animation-delay:.36s}
+.pin-overlay .pin-grid .pin-btn:nth-child(6){animation-delay:.40s}
+.pin-overlay .pin-grid .pin-btn:nth-child(7){animation-delay:.44s}
+.pin-overlay .pin-grid .pin-btn:nth-child(8){animation-delay:.48s}
+.pin-overlay .pin-grid .pin-btn:nth-child(9){animation-delay:.52s}
+.pin-overlay .pin-grid .pin-btn:nth-child(10){animation-delay:.56s}
+.pin-overlay .pin-grid .pin-btn:nth-child(11){animation-delay:.6s}
+.pin-overlay .pin-grid .pin-btn:nth-child(12){animation-delay:.64s}
+
+/* footer: hairline + crest */
+.pin-rule{
+  width:56px;height:1px;margin:clamp(16px,3.2vh,30px) auto 0;opacity:.8;
+  background:linear-gradient(90deg,transparent,var(--orange),transparent);
+}
+.pin-overlay .crest{margin-top:clamp(12px,2.2vh,20px);width:clamp(104px,17vh,140px);opacity:.82}
+.pin-overlay .pin-setup-note{margin-top:14px;font-size:12px;color:var(--text-secondary);text-align:center}
+
+@keyframes lkRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes lkKey{from{opacity:0;transform:translateY(12px) scale(.92)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .pin-overlay .jt-mark,.pin-eyebrow,.pin-overlay .pin-title,.pin-overlay .pin-sub,.pin-overlay .pin-dots,.pin-overlay .pin-btn{animation:none}
+}
